@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diffusion Models, SOTA Architectures, Transfusion &amp; RL — Visual Explainer</title>
+  <style>
+    :root {
+      --bg-paper: #faf9f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --bg-code: #1e1b18;
+      --ink-main: #1c1917;
+      --ink-muted: #57534e;
+      --ink-light: #78716c;
+      --border-soft: #e7e5e4;
+      --border-med: #d6d3d1;
+
+      /* Semantic Modality Accents */
+      --text-blue: #2563eb;
+      --text-blue-soft: #eff6ff;
+      --diff-violet: #7c3aed;
+      --diff-violet-soft: #f5f3ff;
+      --shared-teal: #0d9488;
+      --shared-teal-soft: #f0fdfa;
+      --loss-amber: #d97706;
+      --loss-amber-soft: #fffbeb;
+      --danger-rose: #e11d48;
+      --danger-rose-soft: #fff1f2;
+
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+      --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* Reading Progress Bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--text-blue), var(--diff-violet), var(--shared-teal));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Layout */
+    .page-shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      max-width: 1240px;
+      margin: 0 auto;
+      gap: 36px;
+      padding: 28px 24px 80px;
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-brand {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--shared-teal);
+      margin-bottom: 6px;
+    }
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 14px;
+      line-height: 1.3;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 13.5px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .toc-link:hover { background: var(--bg-subtle); color: var(--ink-main); }
+    .toc-link.active {
+      background: var(--shared-teal-soft);
+      color: var(--shared-teal);
+      font-weight: 600;
+    }
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.7;
+    }
+    .sidebar-legend {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .legend-row { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot.blue { background: var(--text-blue); }
+    .dot.violet { background: var(--diff-violet); }
+    .dot.teal { background: var(--shared-teal); }
+    .dot.amber { background: var(--loss-amber); }
+
+    .sidebar-hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Main Content Column */
+    .main-col { max-width: 880px; }
+
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 32px 34px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--diff-violet);
+      background: var(--diff-violet-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      font-size: 17px;
+      color: var(--ink-muted);
+      margin: 0 0 18px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 12.5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      background: var(--bg-paper);
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    section.chapter {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 30px 32px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 20px;
+    }
+    .chapter-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--shared-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h2 {
+      font-size: 25px;
+      margin: 4px 0 14px;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 24px 0 10px;
+      color: var(--ink-main);
+    }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+
+    /* Hoverable Terminology Tooltips */
+    abbr.term {
+      text-decoration: none;
+      border-bottom: 1.5px dotted var(--shared-teal);
+      background: rgba(13, 148, 136, 0.07);
+      padding: 0 3px;
+      border-radius: 4px;
+      cursor: help;
+      font-weight: 600;
+      color: #0f766e;
+      transition: background 0.15s;
+    }
+    abbr.term:hover, abbr.term:focus {
+      background: rgba(13, 148, 136, 0.18);
+      outline: none;
+    }
+    #term-tooltip {
+      position: fixed;
+      z-index: 2000;
+      max-width: 340px;
+      background: #1c1917;
+      color: #faf9f6;
+      padding: 12px 14px;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      font-size: 13px;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    #term-tooltip.visible { opacity: 1; transform: translateY(0); }
+    #term-tooltip .tt-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    #term-tooltip .tt-abbr {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #5eead4;
+      font-size: 12.5px;
+    }
+    #term-tooltip .tt-full {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 13.5px;
+    }
+    #term-tooltip .tt-desc { color: #e7e5e4; }
+
+    /* Callout & Math Cards */
+    .callout {
+      border-left: 4px solid var(--shared-teal);
+      background: var(--shared-teal-soft);
+      padding: 14px 18px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 16px 0;
+      font-size: 14.5px;
+    }
+    .callout.blue { border-color: var(--text-blue); background: var(--text-blue-soft); }
+    .callout.violet { border-color: var(--diff-violet); background: var(--diff-violet-soft); }
+    .callout.amber { border-color: var(--loss-amber); background: var(--loss-amber-soft); }
+
+    .math-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      overflow-x: auto;
+    }
+    .math-caption {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* Interactive Widget Containers */
+    .widget {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .widget-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink-main);
+    }
+
+    /* Buttons & Tabs */
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-med);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button.btn:hover { background: var(--bg-subtle); }
+    button.btn.active {
+      background: var(--ink-main);
+      color: #ffffff;
+      border-color: var(--ink-main);
+    }
+    button.btn.primary {
+      background: var(--shared-teal);
+      color: #ffffff;
+      border-color: var(--shared-teal);
+    }
+    button.btn.primary:hover { background: #0f766e; }
+
+    /* Simulator Grid */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 18px;
+      align-items: center;
+    }
+    canvas#sim-canvas {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      display: block;
+    }
+    .sim-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 11.5px; color: var(--ink-light); text-transform: uppercase; font-weight: 700; }
+    .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-top: 2px; }
+    input[type="range"] { width: 100%; accent-color: var(--diff-violet); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    tr:hover td { background: rgba(243, 241, 236, 0.45); }
+
+    /* Attention Matrix Grid */
+    .attn-container {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .attn-grid {
+      display: grid;
+      grid-template-columns: 62px repeat(10, 28px);
+      gap: 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      user-select: none;
+    }
+    .attn-hdr {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: left;
+      padding: 4px 2px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      height: 56px;
+    }
+    .attn-row-lbl {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .attn-row-lbl.txt { color: var(--text-blue); }
+    .attn-row-lbl.img { color: var(--diff-violet); }
+    .attn-row-lbl.active-row { background: #e7e5e4; }
+    .attn-cell {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid #e7e5e4;
+      background: #f5f5f4;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .attn-cell.allowed-txt { background: #bfdbfe; border-color: #60a5fa; }
+    .attn-cell.allowed-img { background: #ddd6fe; border-color: #8b5cf6; }
+    .attn-cell.row-highlight {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2px #1c1917;
+      z-index: 2;
+    }
+
+    /* Stepper Cards */
+    .stepper-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .step-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-med);
+      background: var(--bg-card);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .step-pill.active {
+      background: var(--shared-teal);
+      color: #fff;
+      border-color: var(--shared-teal);
+    }
+    .stepper-body {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    /* Two-column cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .mini-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .mini-card h4 { margin: 0 0 8px; font-size: 15px; }
+
+    /* Code + Output Preview Card */
+    .code-figure-card {
+      margin-top: 20px;
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-paper);
+    }
+    .code-figure-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg-code);
+      color: #f5f5f4;
+      font-size: 13px;
+    }
+    .code-figure-bar code {
+      font-family: var(--font-mono);
+      color: #5eead4;
+      font-size: 13px;
+    }
+    .code-figure-bar a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .code-figure-bar a:hover { text-decoration: underline; }
+    .figure-preview {
+      padding: 12px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .figure-preview img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+    .figure-caption {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    /* Glossary */
+    .glossary-search {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-med);
+      font-size: 14px;
+      margin-bottom: 14px;
+      font-family: var(--font-sans);
+    }
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .glossary-item {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13px;
+    }
+    .glossary-item strong { color: var(--shared-teal); font-family: var(--font-mono); }
+    .glossary-item .g-full { font-weight: 700; display: block; margin: 2px 0 4px; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .badge.frozen { background: #e0f2fe; color: #0369a1; }
+    .badge.updated { background: #dcfce7; color: #15803d; }
+    .badge.both { background: #f3e8ff; color: #6b21a8; }
+
+    /* Architecture SVG Container */
+    .arch-svg-box {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 960px) {
+      .page-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .sim-grid, .two-col, .attn-container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div id="term-tooltip" role="tooltip" aria-hidden="true">
+    <div class="tt-head">
+      <span class="tt-abbr" id="tt-abbr"></span>
+      <span class="tt-full" id="tt-full"></span>
+    </div>
+    <div class="tt-desc" id="tt-desc"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- Sticky Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">Interactive Guide</div>
+      <h2 class="sidebar-title">Diffusion Models, SOTA, Transfusion &amp; RL</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link active" href="#sec-intuition"><span class="toc-num">01</span> Basic Intuition</a></li>
+        <li><a class="toc-link" href="#sec-architectures"><span class="toc-num">02</span> Architectures &amp; SOTA</a></li>
+        <li><a class="toc-link" href="#sec-data-flow"><span class="toc-num">03</span> Training vs. Inference Flow</a></li>
+        <li><a class="toc-link" href="#sec-training"><span class="toc-num">04</span> Training Step &amp; Losses</a></li>
+        <li><a class="toc-link" href="#sec-rl"><span class="toc-num">05</span> RL &amp; Transfusion Backprop</a></li>
+        <li><a class="toc-link" href="#sec-glossary"><span class="toc-num">06</span> Hoverable Glossary</a></li>
+      </ul>
+
+      <div class="sidebar-legend">
+        <strong>Color Language</strong>
+        <div class="legend-row"><span class="dot blue"></span> Discrete Text / AR Tokens</div>
+        <div class="legend-row"><span class="dot violet"></span> Continuous Image / Diffusion</div>
+        <div class="legend-row"><span class="dot teal"></span> Shared Backbone / RL</div>
+        <div class="legend-row"><span class="dot amber"></span> Loss / KL Regularization</div>
+      </div>
+
+      <div class="sidebar-hint">
+        <strong>Tip:</strong> Any <abbr class="term" tabindex="0" data-full="Interactive Abbreviation" data-desc="Hover, tap, or focus any dotted teal term like this one to see its full name and beginner-friendly explanation.">dotted term</abbr> reveals its full expansion and explanation on hover or tap.
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-col">
+      <header class="hero">
+        <span class="hero-kicker">End-to-End Visual &amp; Code Walkthrough</span>
+        <h1>How Modern Diffusion &amp; Multimodal Transfusion Models Work</h1>
+        <p class="hero-sub">
+          From sculpting images out of Gaussian noise to <abbr class="term" tabindex="0" data-full="State of the Art" data-desc="The highest-performing architectures currently used in frontier generative AI systems.">SOTA</abbr> <abbr class="term" tabindex="0" data-full="Multimodal Diffusion Transformer" data-desc="A dual-stream transformer architecture (used in SD3 and FLUX) where text and image tokens process through separate weights before sharing joint bidirectional attention.">MMDiT</abbr>s, Meta's unified <abbr class="term" tabindex="0" data-full="Transfusion" data-desc="A unified multimodal architecture that trains one shared Transformer simultaneously with autoregressive next-token prediction for text and continuous diffusion for images.">Transfusion</abbr> model, and <abbr class="term" tabindex="0" data-full="Reinforcement Learning" data-desc="Training a model by rewarding complete generated outputs (like human preference or layout correctness) rather than mimicking fixed training examples.">RL</abbr> alignment via <abbr class="term" tabindex="0" data-full="Group Relative Policy Optimization" data-desc="An RL algorithm that generates a group of candidates per prompt, scores them, and normalizes advantages relative to the group mean without needing a separate critic network.">GRPO</abbr>.
+        </p>
+        <div class="pill-row">
+          <span class="pill">4 Runnable PyTorch Scripts</span>
+          <span class="pill">Interactive Simulators</span>
+          <span class="pill">Hoverable Terminology</span>
+          <span class="pill">Step-by-Step Math &rarr; Code</span>
+        </div>
+      </header>
+
+      <!-- ================================================================
+           SECTION 1: BASIC INTUITION
+      ================================================================= -->
+      <section class="chapter" id="sec-intuition">
+        <div class="chapter-tag">Section 01</div>
+        <h2>Basic Intuition: Sculpting Data Out of Noise</h2>
+        <p>
+          Imagine dropping a single bead of blue ink into a glass of clear water. Over time, random molecular collisions spread the ink until the glass becomes a uniform murky cloud. Going forward in time (<em>diffusion</em>) is effortless and destroys structure. Going backward—gathering every dispersed ink molecule back into a crisp droplet—feels impossible in one giant leap.
+        </p>
+        <p>
+          <strong>Diffusion models solve this by breaking the impossible jump into many tiny, easy steps.</strong> Instead of asking a neural network to hallucinate a photorealistic image from pure static in a single forward pass, we train it to answer one much simpler question: <em>&ldquo;Given a slightly noisy image at noise level <code>t</code>, which direction removes a bit of noise and moves closer to real data?&rdquo;</em>
+        </p>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>1. Classical <abbr class="term" tabindex="0" data-full="Denoising Diffusion Probabilistic Model" data-desc="The foundational 2020 diffusion framework (Ho et al.) that corrupts data with Gaussian noise over T discrete steps and trains a neural network to predict the added noise.">DDPM</abbr> (Curved &amp; Stochastic)</h4>
+            <p style="font-size:14px; margin-bottom:8px;">
+              Forward process destroys clean data <code>x<sub>0</sub></code> in closed form using a variance schedule &alpha;&#772;<sub>t</sub>:
+            </p>
+            <div class="math-box" style="margin:6px 0;">x<sub>t</sub> = &radic;(&alpha;&#772;<sub>t</sub>)&middot;x<sub>0</sub> + &radic;(1 &minus; &alpha;&#772;<sub>t</sub>)&middot;&epsilon;, &nbsp; &epsilon; ~ N(0, I)</div>
+            <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">
+              At generation time, DDPM predicts &epsilon;<sub>&theta;</sub>(x<sub>t</sub>, t) and takes 50&ndash;1000 noisy, curved random-walk steps backward. (<abbr class="term" tabindex="0" data-full="Denoising Diffusion Implicit Model" data-desc="A deterministic sampling variant of DDPM that takes larger skips along the same trained model to cut sampling steps from 1000 down to ~20-50.">DDIM</abbr> speeds this up by skipping steps deterministically.)
+            </p>
+          </div>
+          <div class="mini-card">
+            <h4>2. Modern <abbr class="term" tabindex="0" data-full="Flow Matching / Rectified Flow" data-desc="The modern SOTA alternative to DDPM (used in SD3, FLUX, Sora-class models). Instead of curved noise schedules, it linearly interpolates between data and noise and predicts a straight-line velocity vector.">Flow Matching / Rectified Flow</abbr> (Straight Paths)</h4>
+            <p style="font-size:14px; margin-bottom:8px;">
+              Instead of curved schedules, linearly mix clean data <code>x<sub>0</sub></code> (at <code>t=0</code>) and noise <code>&epsilon;</code> (at <code>t=1</code>):
+            </p>
+            <div class="math-box" style="margin:6px 0;">x<sub>t</sub> = (1 &minus; t)&middot;x<sub>0</sub> + t&middot;&epsilon;, &nbsp; target velocity v = &epsilon; &minus; x<sub>0</sub></div>
+            <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">
+              Because trajectories are straight lines, solving the <abbr class="term" tabindex="0" data-full="Ordinary Differential Equation" data-desc="A deterministic equation describing how a point moves smoothly over continuous time without random noise kicks.">ODE</abbr> backwards from <code>t=1</code> to <code>t=0</code> works cleanly in just <strong>8&ndash;28 steps</strong>!
+            </p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Conventions used throughout this guide &amp; all Python scripts:</strong>
+          <code>t = 0</code> is always <strong>clean data</strong> (<code>x<sub>0</sub></code>), and <code>t = 1</code> (or <code>T</code>) is <strong>pure Gaussian noise</strong>. Therefore, <em>training</em> corrupts <code>0 &rarr; 1</code>, and <em>inference (sampling)</em> denoises <code>1 &rarr; 0</code>.
+        </div>
+
+        <!-- Interactive Widget 1: 2D Forward/Reverse Simulator -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator: Forward Noising &amp; Reverse Denoising</div>
+            <div class="btn-group">
+              <button class="btn active" id="sim-mode-flow">Flow Matching (Straight)</button>
+              <button class="btn" id="sim-mode-ddpm">DDPM Schedule (Curved)</button>
+              <button class="btn primary" id="sim-play-btn">&#9654; Play Denoising (t: 1 &rarr; 0)</button>
+            </div>
+          </div>
+          <div class="sim-grid">
+            <div>
+              <canvas id="sim-canvas" width="460" height="340"></canvas>
+              <div style="margin-top:10px;">
+                <label for="sim-t-slider" style="font-size:13px; font-weight:600;">
+                  Timestep <code>t</code>: <span id="sim-t-display">0.00</span> (0 = Clean Spiral, 1 = Pure Gaussian Noise)
+                </label>
+                <input type="range" id="sim-t-slider" min="0" max="1" step="0.01" value="0.0" />
+              </div>
+            </div>
+            <div class="sim-stats">
+              <div class="stat-card">
+                <div class="stat-label">Signal Weight</div>
+                <div class="stat-val" id="stat-signal" style="color:var(--shared-teal);">1.000</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Noise Weight</div>
+                <div class="stat-val" id="stat-noise" style="color:var(--diff-violet);">0.000</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Log <abbr class="term" tabindex="0" data-full="Signal-to-Noise Ratio" data-desc="The ratio of clean signal variance to added noise variance at timestep t: SNR(t) = (signal_weight / noise_weight)^2. High log-SNR means nearly clean; negative log-SNR means heavily noisy.">SNR</abbr></div>
+                <div class="stat-val" id="stat-snr">+&infin; dB</div>
+              </div>
+              <div class="stat-card" style="font-size:12.5px; color:var(--ink-muted);">
+                Purple lines trace 12 sample trajectories from <code>t=1</code> to <code>t=0</code>. Switch modes to see why Flow Matching needs fewer steps than DDPM!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span>Runnable Python: <code>01_ddpm_and_flow_matching_2d.py</code></span>
+            <a href="01_ddpm_and_flow_matching_2d.py" target="_blank">Open Script &rarr;</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/01_ddpm_vs_flow_matching.png" alt="DDPM vs Flow Matching 2D Swiss Roll Results" />
+            <div class="figure-caption">Actual output from running <code>.venv/bin/python 01_ddpm_and_flow_matching_2d.py</code>: DDPM (100 jagged SDE steps) vs. Flow Matching (25 straight ODE steps).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 2: NEURAL NETWORK ARCHITECTURES
+      ================================================================= -->
+      <section class="chapter" id="sec-architectures">
+        <div class="chapter-tag">Section 02</div>
+        <h2>Core Neural Network Architectures: From U-Net to SOTA &amp; Transfusion</h2>
+        <p>
+          Wait: running a pixel-level network on 1024&times;1024&times;3 images (~3.1 million numbers per step) is far too slow. Virtually all modern image diffusion models first compress images 8&times; into a compact <abbr class="term" tabindex="0" data-full="Latent Space" data-desc="A compressed continuous representation (e.g., 64x64x4 or 128x128x16) where nearby vectors correspond to visually similar concepts, making diffusion 50x faster.">Latent Space</abbr> using a pretrained <abbr class="term" tabindex="0" data-full="Variational Autoencoder" data-desc="A neural compressor trained to encode high-resolution pixel images into tiny latent grids and decode them back to pixels with near-lossless fidelity.">VAE</abbr>. What sits <em>inside</em> that latent space to predict noise or velocity has undergone four major generations:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Generation</th>
+                <th>Backbone</th>
+                <th>How Text Enters</th>
+                <th>Attention Pattern</th>
+                <th>Representative Models</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Conv U-Net</strong></td>
+                <td><abbr class="term" tabindex="0" data-full="U-Net" data-desc="A symmetric encoder-bottleneck-decoder convolutional architecture with skip connections bridging matching spatial resolutions.">U-Net</abbr> (<abbr class="term" tabindex="0" data-full="Convolutional Neural Network" data-desc="A network using sliding local spatial filters (kernels), strong at local textures but weaker at long-range global reasoning.">CNN</abbr> + <abbr class="term" tabindex="0" data-full="Residual Block" data-desc="A block that adds its input directly to its output (x + F(x)), preventing vanishing gradients in deep networks.">ResBlock</abbr>)</td>
+                <td>One-way <abbr class="term" tabindex="0" data-full="Cross-Attention" data-desc="An attention layer where image features act as Queries (Q) looking up frozen text embeddings as Keys (K) and Values (V). Text never updates to see the image.">Cross-Attention</abbr> from <abbr class="term" tabindex="0" data-full="Contrastive Language-Image Pretraining" data-desc="OpenAI's model that maps text and images into a shared embedding vector space; its text encoder is widely used to condition diffusion models.">CLIP</abbr></td>
+                <td>Local spatial convs + image-queries-text</td>
+                <td>DDPM, SD 1.5, SDXL</td>
+              </tr>
+              <tr>
+                <td><strong>2. <abbr class="term" tabindex="0" data-full="Diffusion Transformer" data-desc="Peebles &amp; Xie (2023): replaces the convolutional U-Net with a pure Vision Transformer operating on patchified latent tokens, proving clean scaling laws.">DiT</abbr></strong></td>
+                <td>Pure Transformer on <abbr class="term" tabindex="0" data-full="Patchify" data-desc="Splitting a 2D latent grid into small p x p squares and linearly projecting each square into a 1D token vector so a Transformer can process images.">Patchified</abbr> latents</td>
+                <td><abbr class="term" tabindex="0" data-full="Adaptive LayerNorm Zero" data-desc="Conditioning mechanism in DiT that regresses 6 scale, shift, and zero-initialized residual gate parameters from (timestep + condition) for every layer.">AdaLN-Zero</abbr> (or Cross-Attn in PixArt)</td>
+                <td>Global bidirectional self-attention over image patches</td>
+                <td>DiT, PixArt-&alpha;, Sora</td>
+              </tr>
+              <tr>
+                <td><strong>3. <abbr class="term" tabindex="0" data-full="Multimodal Diffusion Transformer" data-desc="SOTA dual-stream / single-stream Transformer (SD3, FLUX) where text and image tokens use separate projection weights but attend jointly in one shared attention matrix.">MMDiT</abbr> (<abbr class="term" tabindex="0" data-full="State of the Art" data-desc="Current top-performing architectures for pure visual/video synthesis.">SOTA</abbr>)</strong></td>
+                <td>Dual-Stream &rarr; Single-Stream Transformer</td>
+                <td><abbr class="term" tabindex="0" data-full="Text-to-Text Transfer Transformer (11B/XXL)" data-desc="A massive language encoder whose rich contextual embeddings give SOTA models like SD3 and FLUX strong spelling and prompt reasoning.">T5-XXL</abbr> + CLIP as first-class sequence tokens</td>
+                <td><strong>Joint Bidirectional Attention</strong> over <code>[text, image]</code></td>
+                <td>Stable Diffusion 3, FLUX.1 / FLUX.2, Wan / Hunyuan</td>
+              </tr>
+              <tr>
+                <td><strong>4. <abbr class="term" tabindex="0" data-full="Transfusion" data-desc="Meta AI (Zhou et al., 2024): trains ONE single Transformer from scratch on interleaved discrete text and continuous image patches using a hybrid causal/bidirectional attention mask.">Transfusion</abbr> &amp; Unified</strong></td>
+                <td><strong>ONE Shared Transformer</strong> (No separate text encoder!)</td>
+                <td>Text <em>lives inside</em> the same Transformer natively!</td>
+                <td><strong>Hybrid Mask:</strong> Causal for text + Bidirectional within each image</td>
+                <td>Meta Transfusion, Show-o, BAGEL</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Widget 2: Architecture Explorer -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Architecture Explorer (Click to Inspect Blueprints)</div>
+            <div class="btn-group">
+              <button class="btn active" data-arch="unet">1. U-Net</button>
+              <button class="btn" data-arch="dit">2. DiT</button>
+              <button class="btn" data-arch="mmdit">3. MMDiT (SOTA)</button>
+              <button class="btn" data-arch="transfusion">4. Transfusion</button>
+            </div>
+          </div>
+          <div id="arch-detail-text" style="font-size:14.5px; margin-bottom:10px;"></div>
+          <div class="arch-svg-box" id="arch-svg-box"></div>
+        </div>
+
+        <h3>Deep Dive: Why MMDiT &amp; Transfusion Replaced U-Net</h3>
+        <ul>
+          <li><strong>Why U-Net hit a ceiling:</strong> Convolutions only look at immediate 3&times;3 neighbors, and one-way cross-attention means text tokens from CLIP never adapt to what the image is currently drawing. If a prompt says <em>&ldquo;a red cube on top of a blue sphere&rdquo;</em>, attributes often leak between objects.</li>
+          <li><strong>How MMDiT (SD3 &amp; FLUX) fixes this:</strong> Text tokens (from T5-XXL + CLIP) and image patches (with 2D <abbr class="term" tabindex="0" data-full="Rotary Position Embedding" data-desc="Encodes relative 1D or 2D spatial distances directly by rotating Query and Key vectors in attention, allowing variable-resolution image generation.">RoPE</abbr>) enter <strong>Double-Stream Blocks</strong>: each modality keeps its own weights (LayerNorm, Q/K/V, MLP) so high-frequency image details don&rsquo;t corrupt language semantics, yet they concatenate into <strong>one joint attention matrix</strong>. Text learns <em>which</em> patches belong to &ldquo;red cube&rdquo;, and patches read the exact spelling of typography! Later <strong>Single-Stream Blocks</strong> merge both streams to save parameters.</li>
+          <li><strong>How Transfusion goes one step further:</strong> MMDiT still relies on frozen external text encoders and can <em>only</em> output images. <strong>Transfusion</strong> removes the wall between <abbr class="term" tabindex="0" data-full="Large Language Model" data-desc="Autoregressive Transformer trained via next-token prediction on discrete text tokens.">LLM</abbr>s and diffusion models: ONE Transformer predicts discrete text tokens autoregressively via <abbr class="term" tabindex="0" data-full="Next-Token Prediction" data-desc="Standard LLM training objective: predict token i+1 given tokens 0..i using cross-entropy loss.">NTP</abbr> <em>and</em> denoises continuous VAE image patches wrapped inside <abbr class="term" tabindex="0" data-full="Beginning of Image Token" data-desc="A special discrete vocabulary token emitted by Transfusion to signal switching from autoregressive text decoding into continuous multi-step image diffusion."><code>&lt;BOI&gt;</code></abbr> and <abbr class="term" tabindex="0" data-full="End of Image Token" data-desc="A special discrete vocabulary token appended after image diffusion completes so the Transformer can seamlessly resume autoregressive text generation."><code>&lt;EOI&gt;</code></abbr> markers!</li>
+        </ul>
+
+        <!-- Interactive Widget 3: Transfusion Hybrid Attention Mask Visualizer -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Transfusion Hybrid Attention Mask Visualizer</div>
+            <span style="font-size:12.5px; color:var(--ink-muted);">Hover or click any query row to see what it can attend to</span>
+          </div>
+          <div class="attn-container">
+            <div class="attn-grid" id="attn-grid"></div>
+            <div>
+              <div class="stat-card" id="attn-explain" style="min-height:140px;">
+                <div class="stat-label">Query Position Inspector</div>
+                <div style="margin-top:6px; font-size:14px;" id="attn-explain-body">
+                  Hover over a row label on the left (e.g., <code>cat</code>, <code>P2</code>, or <code>sits</code>).
+                </div>
+              </div>
+              <div class="callout violet" style="margin-top:12px; font-size:13.5px;">
+                <strong>Why two rules in one matrix?</strong><br/>
+                &bull; <strong style="color:var(--text-blue);">Text rows</strong> use a lower-triangular causal mask so predicting the next word cannot peek into the future.<br/>
+                &bull; <strong style="color:var(--diff-violet);">Image patch rows (<code>P1..P4</code>)</strong> turn on a full bidirectional square inside <code>&lt;BOI&gt;..&lt;EOI&gt;</code> so bottom-right patches coordinate globally with top-left patches, while still reading preceding text causally!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="code-figure-card" style="margin-top:0;">
+            <div class="code-figure-bar">
+              <span><code>02_architectures_unet_dit_mmdit.py</code></span>
+              <a href="02_architectures_unet_dit_mmdit.py" target="_blank">Open &rarr;</a>
+            </div>
+            <div class="figure-preview">
+              <img src="outputs/02_architectures_and_samples.png" alt="TinyUNet vs TinyDiT vs TinyMMDiT Results" />
+              <div class="figure-caption">U-Net, DiT (adaLN-Zero), and MMDiT (Joint Attention heatmap) trained with Flow Matching + CFG.</div>
+            </div>
+          </div>
+          <div class="code-figure-card" style="margin-top:0;">
+            <div class="code-figure-bar">
+              <span><code>03_transfusion_multimodal.py</code></span>
+              <a href="03_transfusion_multimodal.py" target="_blank">Open &rarr;</a>
+            </div>
+            <div class="figure-preview">
+              <img src="outputs/03_transfusion_multimodal.png" alt="Transfusion Hybrid Mask and Dual Modality Results" />
+              <div class="figure-caption">One shared Transformer generating images from text AND captioning held-out images!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 3: DATA FEEDING (TRAINING VS INFERENCE)
+      ================================================================= -->
+      <section class="chapter" id="sec-data-flow">
+        <div class="chapter-tag">Section 03</div>
+        <h2>How Data Is Fed Into These Architectures: Training vs. Inference</h2>
+        <p>
+          One of the biggest surprises for newcomers is how radically different the data pipeline looks during <strong>training</strong> versus <strong>inference</strong>. Training runs in <strong>one single parallel forward pass</strong> at a random noise level; inference must run an <strong>iterative loop</strong> from pure noise down to a clean image.
+        </p>
+
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Pipeline: Training vs. Inference Data Flow</div>
+            <div class="btn-group">
+              <button class="btn active" id="flow-btn-mmdit-train">MMDiT / DiT: Training</button>
+              <button class="btn" id="flow-btn-mmdit-inf">MMDiT / DiT: Inference</button>
+              <button class="btn" id="flow-btn-tf-train">Transfusion: Training</button>
+              <button class="btn" id="flow-btn-tf-inf">Transfusion: Inference</button>
+            </div>
+          </div>
+          <div id="dataflow-content"></div>
+        </div>
+
+        <h3>Concrete Tensor Shapes (1024&times;1024 Image Example)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Stage</th>
+                <th>Shape (Batch <code>B</code>)</th>
+                <th>What It Represents</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Raw RGB Image</td>
+                <td><code>[B, 3, 1024, 1024]</code></td>
+                <td>Pixels normalized to <code>[-1, 1]</code></td>
+              </tr>
+              <tr>
+                <td>After Frozen VAE Encoder (8&times; downsample)</td>
+                <td><code>[B, 16, 128, 128]</code></td>
+                <td>FLUX/SD3 continuous latent <code>x<sub>0</sub></code> (16 channels)</td>
+              </tr>
+              <tr>
+                <td>After 2&times;2 Patchify (DiT / MMDiT / Transfusion)</td>
+                <td><code>[B, 4096, D]</code></td>
+                <td><code>64 &times; 64 = 4096</code> continuous patch tokens of dim <code>D</code></td>
+              </tr>
+              <tr>
+                <td>Prompt Tokens (MMDiT)</td>
+                <td><code>[B, L_txt, D]</code></td>
+                <td>Up to ~256&ndash;512 text tokens from T5-XXL/CLIP, concatenated to <code>[B, L_txt + 4096, D]</code></td>
+              </tr>
+              <tr>
+                <td>Transfusion Unified Sequence</td>
+                <td><code>[B, L_pre + 4098 + L_suf, D]</code></td>
+                <td><code>[text_prefix, &lt;BOI&gt;, 4096 noisy patches, &lt;EOI&gt;, text_suffix]</code> in ONE tensor!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout blue">
+          <strong>Inference-Time <abbr class="term" tabindex="0" data-full="Classifier-Free Guidance" data-desc="An inference trick that runs the denoiser twice per step—once with the prompt and once with an empty/null prompt—and extrapolates away from the unconditional prediction by guidance scale w.">CFG</abbr> &amp; Transfusion&rsquo;s <abbr class="term" tabindex="0" data-full="Key-Value Cache" data-desc="Memory buffer storing previously computed Key and Value tensors for causal prefix tokens so autoregressive generation doesn't recompute them at every new token.">KV Cache</abbr>:</strong>
+          <br/>In standard diffusion inference, we run <code>v<sub>guided</sub> = v<sub>uncond</sub> + w&middot;(v<sub>cond</sub> &minus; v<sub>uncond</sub>)</code> (with guidance scale <code>w &approx; 3.5&ndash;7.5</code>) to sharpen prompt adherence. In <strong>Transfusion inference</strong>, the model generates text 1 token at a time using a standard LLM KV cache; the instant it samples <code>&lt;BOI&gt;</code>, it appends <code>N</code> Gaussian-noise patch vectors, switches the attention mask to bidirectional over those <code>N</code> slots, runs <code>K</code> denoising steps <em>reusing the cached text Keys/Values</em>, appends <code>&lt;EOI&gt;</code>, and smoothly resumes writing text!
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 4: TRAINING STEP, LOSS FUNCTIONS, WHAT GETS UPDATED
+      ================================================================= -->
+      <section class="chapter" id="sec-training">
+        <div class="chapter-tag">Section 04</div>
+        <h2>How Diffusion Networks Are Trained: Step-by-Step, Losses &amp; Updates</h2>
+
+        <!-- Interactive Widget 4: 6-Step Training Loop -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive 6-Step Diffusion Training Loop</div>
+            <div class="btn-group">
+              <button class="btn" id="train-prev-btn">&larr; Prev</button>
+              <button class="btn primary" id="train-next-btn">Next Step &rarr;</button>
+            </div>
+          </div>
+          <div class="stepper-pills" id="train-step-pills"></div>
+          <div class="stepper-body" id="train-step-body"></div>
+        </div>
+
+        <h3>The 4 Most Important Diffusion Loss Functions</h3>
+        <p>All continuous diffusion losses are weighted <abbr class="term" tabindex="0" data-full="Mean Squared Error" data-desc="Average squared L2 distance ||prediction - target||^2 across all latent coordinates and batch items.">MSE</abbr> regression losses (the variational <abbr class="term" tabindex="0" data-full="Evidence Lower Bound" data-desc="A mathematical lower bound on log-likelihood p(x); Ho et al. showed maximizing the diffusion ELBO simplifies cleanly to predicting the added noise with MSE.">ELBO</abbr> collapses to simple MSE!). They differ in <em>what target</em> the network predicts:</p>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <h4>1. &epsilon;-Prediction (DDPM, SD 1.5)</h4>
+            <div class="math-box">L<sub>&epsilon;</sub> = E[ || &epsilon;<sub>&theta;</sub>(x<sub>t</sub>, t, c) &minus; &epsilon; ||<sup>2</sup> ]</div>
+            <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">
+              Predict the raw Gaussian noise &epsilon; that was added. Simple, but near <code>t &rarr; 1</code> (pure noise), tiny errors in &epsilon;<sub>&theta;</sub> cause large swings in implied clean image <code>x&#770;<sub>0</sub></code>.
+            </p>
+          </div>
+          <div class="mini-card">
+            <h4>2. <em>v</em>-Prediction (Velocity / SNR-Stable)</h4>
+            <div class="math-box">v = &radic;(&alpha;&#772;<sub>t</sub>)&epsilon; &minus; &radic;(1&minus;&alpha;&#772;<sub>t</sub>)x<sub>0</sub><br/>L<sub>v</sub> = E[ || v<sub>&theta;</sub>(x<sub>t</sub>, t, c) &minus; v ||<sup>2</sup> ]</div>
+            <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">
+              Predicts a smooth blend of data and noise: near <code>t=0</code> it acts like predicting noise; near <code>t=1</code> it acts like predicting clean data <code>&minus;x<sub>0</sub></code>, eliminating color drift.
+            </p>
+          </div>
+          <div class="mini-card">
+            <h4>3. Flow Matching / Rectified Flow (SD3, FLUX)</h4>
+            <div class="math-box">x<sub>t</sub> = (1 &minus; t)x<sub>0</sub> + t&epsilon;<br/>L<sub>FM</sub> = E<sub>t~logit-normal</sub>[ || v<sub>&theta;</sub>(x<sub>t</sub>, t, c) &minus; (&epsilon; &minus; x<sub>0</sub>) ||<sup>2</sup> ]</div>
+            <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">
+              Predicts the constant straight-line velocity vector <code>&epsilon; &minus; x<sub>0</sub></code>. SOTA models sample <code>t</code> from a bell-shaped <em>logit-normal</em> distribution to focus compute on the hardest medium-noise region (<code>t &approx; 0.5</code>).
+            </p>
+          </div>
+          <div class="mini-card" style="border-color:var(--shared-teal);">
+            <h4>4. Transfusion Dual Objective (Unified)</h4>
+            <div class="math-box">L<sub>Transfusion</sub> = L<sub>LM</sub>(text) + &lambda; &middot; L<sub>Diff</sub>(images)</div>
+            <p style="font-size:13.5px; color:var(--ink-muted); margin:0;">
+              <strong>Inside ONE forward pass:</strong> discrete text tokens get Cross-Entropy <abbr class="term" tabindex="0" data-full="Language Modeling Loss" data-desc="Standard categorical cross-entropy loss: -log P(next_token | previous_tokens), averaged over all text positions."><code>L<sub>LM</sub></code></abbr>; continuous image patches get Diffusion/Flow MSE <code>L<sub>Diff</sub></code> weighted by <code>&lambda;</code> (typically <code>&lambda; = 5</code>).
+            </p>
+          </div>
+        </div>
+
+        <h3>What Gets Updated vs. What Stays Frozen?</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Standard Latent Diffusion (SD3 / FLUX)</th>
+                <th>Transfusion (Unified Model)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>VAE Encoder &amp; Decoder</strong></td>
+                <td><span class="badge frozen">Frozen</span> Pretrained separately</td>
+                <td><span class="badge frozen">Frozen</span> (or light U-Net patchify adapter updated)</td>
+              </tr>
+              <tr>
+                <td><strong>Text Encoder (CLIP / T5-XXL)</strong></td>
+                <td><span class="badge frozen">Usually Frozen</span> (sometimes LoRA-tuned)</td>
+                <td><em>None!</em> Removed completely</td>
+              </tr>
+              <tr>
+                <td><strong>Denoiser / Transformer Backbone</strong></td>
+                <td><span class="badge updated">Updated</span> by <code>L<sub>FM</sub></code> + <abbr class="term" tabindex="0" data-full="Exponential Moving Average" data-desc="A smoothed shadow copy of model weights updated via theta_ema = 0.9999 * theta_ema + 0.0001 * theta after each step, used at inference for cleaner images.">EMA</abbr> shadow copy</td>
+                <td><span class="badge both">Updated by BOTH</span> <code>L<sub>LM</sub></code> and <code>L<sub>Diff</sub></code>!</td>
+              </tr>
+              <tr>
+                <td><strong>LM Head &amp; Text Embeddings</strong></td>
+                <td>N/A</td>
+                <td><span class="badge updated">Updated</span> directly by <code>L<sub>LM</sub></code> (and embeddings indirectly via attention from <code>L<sub>Diff</sub></code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Image Patch In/Out Projections</strong></td>
+                <td><span class="badge updated">Updated</span> by <code>L<sub>FM</sub></code></td>
+                <td><span class="badge updated">Updated</span> by <code>L<sub>Diff</sub></code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 5: RL FOR DIFFUSION & TRANSFUSION
+      ================================================================= -->
+      <section class="chapter" id="sec-rl">
+        <div class="chapter-tag">Section 05</div>
+        <h2>Reinforcement Learning (RL) for Diffusion Models &amp; Transfusion</h2>
+        <p>
+          Standard supervised training only teaches a model to mimic its training dataset. What if we want to optimize a model for <strong>human aesthetic preference, exact OCR text spelling, spatial object counting, or verifiable reasoning</strong>? Those metrics are often <em>non-differentiable</em> (you cannot take a derivative through a human click or a Python spelling checker). That is where <abbr class="term" tabindex="0" data-full="Reinforcement Learning" data-desc="Optimizing a generative policy by sampling full outputs, scoring them with a reward function, and reinforcing actions that led to higher-than-average rewards.">RL</abbr> enters.
+        </p>
+
+        <h3>1. Viewing Diffusion as a Multi-Step <abbr class="term" tabindex="0" data-full="Markov Decision Process" data-desc="A sequential decision framework defined by states s_t, actions a_t, transition probabilities P(s_{t-1}|s_t,a_t), and reward R at the end of the trajectory.">MDP</abbr></h3>
+        <p>
+          In diffusion RL (pioneered by <abbr class="term" tabindex="0" data-full="Denoising Diffusion Policy Optimization" data-desc="Black et al. (2023): treats each reverse denoising step as an action in a multi-step MDP and optimizes the denoiser using PPO-style clipped policy gradients.">DDPO</abbr> and scaled to modern flows by <abbr class="term" tabindex="0" data-full="Flow Group Relative Policy Optimization" data-desc="Adapts GRPO to deterministic Rectified Flow models by converting the flow ODE into a marginal-preserving SDE so every step has a tractable Gaussian log-probability.">Flow-GRPO</abbr> &amp; DanceGRPO), the entire reverse denoising chain is treated as one episode:
+        </p>
+        <ul>
+          <li><strong>State <code>s<sub>t</sub></code>:</strong> <code>(prompt c, current noisy latent x<sub>t</sub>, timestep t)</code></li>
+          <li><strong>Action <code>a<sub>t</sub></code>:</strong> The next slightly cleaner latent <code>x<sub>t&minus;&Delta;t</sub></code> sampled from the transition policy <code>&pi;<sub>&theta;</sub>(x<sub>t&minus;&Delta;t</sub> | x<sub>t</sub>, c)</code></li>
+          <li><strong>Reward <code>R(x<sub>0</sub>, c)</code>:</strong> Sparse terminal reward evaluated <em>only at the end</em> (<code>t = 0</code>) on the decoded final image (e.g., HPSv2, PickScore, GenEval, OCR checker).</li>
+        </ul>
+
+        <h3>2. The Crucial Flow-Matching Catch: ODE-to-SDE Conversion</h3>
+        <div class="callout amber">
+          <strong>Why can&rsquo;t we run GRPO directly on a deterministic Flow-Matching ODE?</strong><br/>
+          Policy-gradient RL requires two things: <strong>(1) stochastic exploration</strong> (sampling diverse candidate images for the same prompt) and <strong>(2) an exact step log-probability</strong> <code>log &pi;<sub>&theta;</sub>(x<sub>t&minus;&Delta;t</sub> | x<sub>t</sub>)</code>. A deterministic ODE produces only one rigid image with infinite Dirac density!
+        </div>
+        <p>
+          <strong>Solution (Flow-GRPO / DanceGRPO):</strong> Convert the deterministic ODE into a <em>marginal-preserving</em> <abbr class="term" tabindex="0" data-full="Stochastic Differential Equation" data-desc="A differential equation that includes controlled random Brownian noise (sigma_t * dW), turning deterministic flow steps into Gaussian transitions with exact log-probabilities.">SDE</abbr> that produces the exact same data distribution while injecting controlled Gaussian exploration noise <code>&sigma;<sub>t</sub></code>:
+        </p>
+        <div class="math-box">
+          &mu;<sub>&theta;</sub>(x<sub>t</sub>, t, c) = x<sub>t</sub> &minus; &Delta;t &middot; [ v<sub>&theta;</sub>(x<sub>t</sub>, t, c) + (&sigma;<sub>t</sub><sup>2</sup> / 2t) &middot; (x<sub>t</sub> + (1 &minus; t)&middot;v<sub>&theta;</sub>(x<sub>t</sub>, t, c)) ]<br/>
+          x<sub>t&minus;&Delta;t</sub> ~ N( &mu;<sub>&theta;</sub>(x<sub>t</sub>, t, c), &nbsp; &sigma;<sub>t</sub><sup>2</sup> &Delta;t &middot; I ) &nbsp; &rArr; &nbsp; log &pi;<sub>&theta;</sub>(x<sub>t&minus;&Delta;t</sub> | x<sub>t</sub>, c) = &minus;&frac{1}{2} &Sigma;<sub>d</sub> [ (x<sub>t&minus;&Delta;t,d</sub> &minus; &mu;<sub>&theta;,d</sub>)<sup>2</sup> / (&sigma;<sub>t</sub><sup>2</sup>&Delta;t) + log(2&pi;&sigma;<sub>t</sub><sup>2</sup>&Delta;t) ]
+        </div>
+
+        <h3>3. Comparing RL Methods for Diffusion</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>How It Trains</th>
+                <th>Needs Critic?</th>
+                <th>Needs Differentiable Reward?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DDPO</strong></td>
+                <td>Online <abbr class="term" tabindex="0" data-full="Proximal Policy Optimization" data-desc="A clipped policy-gradient algorithm that constrains how far the updated policy can move from the sampling policy in one update.">PPO</abbr> over discrete DDIM steps</td>
+                <td>No (running mean baseline)</td>
+                <td>No (any black-box score)</td>
+              </tr>
+              <tr>
+                <td><strong>Flow-GRPO / DanceGRPO</strong></td>
+                <td>Online <abbr class="term" tabindex="0" data-full="Group Relative Policy Optimization" data-desc="Samples a group of G outputs per prompt, normalizes rewards inside that group to form Advantage A^(i), and applies clipped policy gradient + KL penalty.">GRPO</abbr> via ODE&rarr;SDE conversion</td>
+                <td><strong>No</strong> (group mean/std!)</td>
+                <td>No (any verifiable/VLM reward)</td>
+              </tr>
+              <tr>
+                <td><strong>Diffusion-<abbr class="term" tabindex="0" data-full="Direct Preference Optimization" data-desc="Offline alignment on fixed (winner, loser) image pairs without running online rollouts or needing an explicit reward model at training time.">DPO</abbr></strong></td>
+                <td>Offline ranking on fixed (winner, loser) pairs</td>
+                <td>No</td>
+                <td>No (uses static preference dataset)</td>
+              </tr>
+              <tr>
+                <td><strong>ReFL / DRaFT</strong></td>
+                <td>Direct backprop through sampling steps into reward model</td>
+                <td>No</td>
+                <td><strong>Yes</strong> (reward must be neural/differentiable)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4. RL Specifically for Transfusion (Hybrid AR Text + Continuous Diffusion)</h3>
+        <p>
+          In <strong>Transfusion</strong>, a single rollout for prompt <code>c</code> has <strong>two sequential policy phases inside the same shared Transformer</strong>:
+        </p>
+        <ol>
+          <li><strong style="color:var(--text-blue);">Autoregressive Text Phase:</strong> The model emits reasoning/planning tokens <code>y<sub>1..M</sub></code> followed by <code>&lt;BOI&gt;</code>, sampling each token from a discrete Categorical softmax over <code>lm_head</code>.</li>
+          <li><strong style="color:var(--diff-violet);">Continuous Diffusion Phase:</strong> Conditioned on <code>(c, y<sub>1..M</sub>, &lt;BOI&gt;)</code>, the model runs <code>K</code> stochastic Flow-SDE denoising steps <code>x<sub>K</sub> &rarr; &hellip; &rarr; x<sub>0</sub></code> via <code>image_head</code>.</li>
+          <li><strong>Joint Verifiable Scoring &amp; Group Advantage:</strong> We generate a group of <code>G</code> full trajectories <code>{(y<sup>(i)</sup>, x<sub>0</sub><sup>(i)</sup>)}<sub>i=1..G</sub></code> for prompt <code>c</code>, score each with reward <code>R<sup>(i)</sup></code>, and compute the normalized <abbr class="term" tabindex="0" data-full="Advantage" data-desc="How much better or worse a sampled trajectory performed compared to the average of its prompt group: A^(i) = (R^(i) - mean) / (std + eps).">Advantage</abbr>:
+            <code>A<sup>(i)</sup> = (R<sup>(i)</sup> &minus; mean(R)) / (std(R) + 10<sup>&minus;8</sup>)</code>.
+          </li>
+        </ol>
+
+        <div class="math-box">
+          <strong>Unified Transfusion Hybrid GRPO Loss:</strong><br/>
+          L<sub>RL</sub>(&theta;) = L<sub>GRPO</sub><sup>text</sup>(&theta;) + &lambda;<sub>img</sub> &middot; L<sub>GRPO</sub><sup>diff</sup>(&theta;) + &beta; &middot; D<sub>KL</sub>(&pi;<sub>&theta;</sub> &#x2016; &pi;<sub>ref</sub>)<br/><br/>
+          where:<br/>
+          &bull; L<sub>GRPO</sub><sup>text</sup> = &minus;E[ &Sigma;<sub>m=1..M</sub> min( r<sub>m</sub><sup>AR</sup> A, clip(r<sub>m</sub><sup>AR</sup>, 1&minus;&epsilon;, 1+&epsilon;) A ) ], &nbsp; r<sub>m</sub><sup>AR</sup> = &pi;<sub>&theta;</sub>(y<sub>m</sub>|c, y<sub>&lt;m</sub>) / &pi;<sub>old</sub>(y<sub>m</sub>|c, y<sub>&lt;m</sub>)<br/>
+          &bull; L<sub>GRPO</sub><sup>diff</sup> = &minus;E[ (1/K) &Sigma;<sub>k=0..K&minus;1</sub> min( r<sub>k</sub><sup>Diff</sup> A, clip(r<sub>k</sub><sup>Diff</sup>, 1&minus;&epsilon;, 1+&epsilon;) A ) ], &nbsp; r<sub>k</sub><sup>Diff</sup> = &pi;<sub>&theta;</sub>(x<sub>t&minus;&Delta;t</sub>|x<sub>t</sub>, c, y) / &pi;<sub>old</sub>(x<sub>t&minus;&Delta;t</sub>|x<sub>t</sub>, c, y)<br/>
+          &bull; <abbr class="term" tabindex="0" data-full="Kullback-Leibler Divergence Penalty" data-desc="Measures how far the RL-updated policy pi_theta has drifted from the frozen pretrained reference policy pi_ref, preventing reward hacking and image distortion.">D<sub>KL</sub>(&pi;<sub>&theta;</sub> &#x2016; &pi;<sub>ref</sub>)</abbr> = KL<sub>text</sub> + &lambda;<sub>img</sub> &middot; (1/K)&Sigma;<sub>k</sub> ||&mu;<sub>&theta;,k</sub> &minus; &mu;<sub>ref,k</sub>||<sup>2</sup> / (2&sigma;<sub>k</sub><sup>2</sup>&Delta;t)
+        </div>
+
+        <p>
+          <strong>Intuition for what the gradient actually does:</strong> Differentiating <code>&minus;log &pi;<sub>&theta;</sub><sup>Diff</sup>(x<sub>t&minus;&Delta;t</sub> | x<sub>t</sub>)</code> with respect to <code>&mu;<sub>&theta;</sub></code> yields <code>&minus;(x<sub>t&minus;&Delta;t</sub> &minus; &mu;<sub>&theta;</sub>) / (&sigma;<sub>t</sub><sup>2</sup>&Delta;t)</code>. Multiplied by <code>A<sup>(i)</sup></code>, it acts like a <strong>reward-weighted denoising update</strong>: actions from high-reward images (<code>A &gt; 0</code>) pull <code>&mu;<sub>&theta;</sub></code> <em>toward</em> the sampled denoising step, while low-reward images (<code>A &lt; 0</code>) push <code>&mu;<sub>&theta;</sub></code> <em>away</em>! Without the <abbr class="term" tabindex="0" data-full="KL Divergence" data-desc="Kullback-Leibler divergence penalizes drifting too far from the frozen base model so RL cannot collapse diversity or trigger reward hacking.">KL</abbr> penalty, models can suffer <abbr class="term" tabindex="0" data-full="Reward Hacking" data-desc="When an RL policy exploits loopholes in a reward model (e.g., oversaturating colors or repeating artifacts) to maximize score while ruining real visual quality.">Reward Hacking</abbr>.
+        </p>
+
+        <h3>5. How Backpropagation Works (Why We Do NOT Unroll BPTT!)</h3>
+        <p>
+          A common misconception is that diffusion RL uses <abbr class="term" tabindex="0" data-full="Backpropagation Through Time" data-desc="Pushing gradients sequentially backward through every step of a multi-step loop, which requires storing all intermediate layer activations for every step in GPU memory.">BPTT</abbr> through all <code>K</code> denoising steps. If a 12B Transformer has <code>K = 28</code> steps, BPTT would require 28&times; the activation memory and immediately crash with Out-of-Memory! Instead, GRPO/DDPO exploits the Markov property to do <strong>Step-Wise Gradient Accumulation</strong>:
+        </p>
+
+        <!-- Interactive Widget 5: 4-Phase RL & Backprop Stepper -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Stepper: How Transfusion RL Backpropagates Without BPTT</div>
+            <div class="btn-group">
+              <button class="btn" id="rl-prev-btn">&larr; Prev</button>
+              <button class="btn primary" id="rl-next-btn">Next Phase &rarr;</button>
+            </div>
+          </div>
+          <div class="stepper-pills" id="rl-step-pills"></div>
+          <div class="stepper-body" id="rl-step-body"></div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span>Runnable Python: <code>04_rl_for_diffusion_and_transfusion.py</code></span>
+            <a href="04_rl_for_diffusion_and_transfusion.py" target="_blank">Open Script &rarr;</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/04_rl_transfusion_grpo.png" alt="Transfusion Hybrid GRPO RL Alignment Results" />
+            <div class="figure-caption">Actual output from running <code>.venv/bin/python 04_rl_for_diffusion_and_transfusion.py</code>: Before RL (~25% plan match) &rarr; After GRPO (~100% aligned text plan + image), with measured gradient norms into <code>shared_transformer</code>, <code>image_head</code>, and <code>lm_head</code>!</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 6: GLOSSARY (AUTO-POPULATED FROM ABBR TAGS)
+      ================================================================= -->
+      <section class="chapter" id="sec-glossary">
+        <div class="chapter-tag">Section 06</div>
+        <h2>Complete Hoverable Terminology Glossary</h2>
+        <p>Every dotted abbreviation and technical term in this explainer is indexed automatically below.</p>
+        <input type="text" id="glossary-search" class="glossary-search" placeholder="Filter terms (e.g., GRPO, MMDiT, VAE, BPTT, Transfusion)..." />
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         1. Reading Progress Bar & Sidebar Scrollspy
+      --------------------------------------------------------------- */
+      var progressBar = document.getElementById("progress-bar");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link"));
+      var chapters = tocLinks.map(function (a) {
+        return document.querySelector(a.getAttribute("href"));
+      });
+
+      function onScroll() {
+        var scrollTop = window.scrollY || document.documentElement.scrollTop;
+        var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        progressBar.style.width = pct + "%";
+
+        var activeIdx = 0;
+        for (var i = 0; i < chapters.length; i++) {
+          if (chapters[i] && chapters[i].getBoundingClientRect().top <= 140) {
+            activeIdx = i;
+          }
+        }
+        tocLinks.forEach(function (link, idx) {
+          link.classList.toggle("active", idx === activeIdx);
+        });
+      }
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      /* ---------------------------------------------------------------
+         2. Hoverable / Focusable Abbreviation Tooltip Engine + Glossary
+      --------------------------------------------------------------- */
+      var tooltip = document.getElementById("term-tooltip");
+      var ttAbbr = document.getElementById("tt-abbr");
+      var ttFull = document.getElementById("tt-full");
+      var ttDesc = document.getElementById("tt-desc");
+      var terms = Array.prototype.slice.call(document.querySelectorAll("abbr.term"));
+
+      function showTooltip(el) {
+        var rect = el.getBoundingClientRect();
+        ttAbbr.textContent = el.textContent.trim();
+        ttFull.textContent = el.getAttribute("data-full") || "";
+        ttDesc.textContent = el.getAttribute("data-desc") || "";
+        tooltip.classList.add("visible");
+        tooltip.setAttribute("aria-hidden", "false");
+
+        var ttRect = tooltip.getBoundingClientRect();
+        var left = rect.left + rect.width / 2 - ttRect.width / 2;
+        left = Math.max(12, Math.min(window.innerWidth - ttRect.width - 12, left));
+
+        var top = rect.top - ttRect.height - 10;
+        if (top < 12) {
+          top = rect.bottom + 10;
+        }
+        tooltip.style.left = left + "px";
+        tooltip.style.top = top + "px";
+      }
+
+      function hideTooltip() {
+        tooltip.classList.remove("visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      terms.forEach(function (el) {
+        el.addEventListener("mouseenter", function () { showTooltip(el); });
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("focus", function () { showTooltip(el); });
+        el.addEventListener("blur", hideTooltip);
+        el.addEventListener("click", function (e) {
+          e.stopPropagation();
+          showTooltip(el);
+        });
+      });
+      document.addEventListener("click", hideTooltip);
+
+      // Auto-populate Glossary from unique abbr.term tags
+      var seenTerms = {};
+      var glossaryEntries = [];
+      terms.forEach(function (el) {
+        var key = el.textContent.trim();
+        if (key === "dotted term") return;
+        if (!seenTerms[key]) {
+          seenTerms[key] = true;
+          glossaryEntries.push({
+            term: key,
+            full: el.getAttribute("data-full") || "",
+            desc: el.getAttribute("data-desc") || ""
+          });
+        }
+      });
+      glossaryEntries.sort(function (a, b) {
+        return a.term.toLowerCase().localeCompare(b.term.toLowerCase());
+      });
+
+      var glossaryGrid = document.getElementById("glossary-grid");
+      var glossarySearch = document.getElementById("glossary-search");
+
+      function renderGlossary(filterText) {
+        var q = (filterText || "").toLowerCase().trim();
+        var filtered = glossaryEntries.filter(function (entry) {
+          return (
+            entry.term.toLowerCase().indexOf(q) !== -1 ||
+            entry.full.toLowerCase().indexOf(q) !== -1 ||
+            entry.desc.toLowerCase().indexOf(q) !== -1
+          );
+        });
+        glossaryGrid.innerHTML = filtered.map(function (entry) {
+          return (
+            '<div class="glossary-item">' +
+            '<strong>' + entry.term + '</strong>' +
+            '<span class="g-full">' + entry.full + '</span>' +
+            '<span style="color:var(--ink-muted);">' + entry.desc + '</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+      renderGlossary("");
+      glossarySearch.addEventListener("input", function () {
+        renderGlossary(glossarySearch.value);
+      });
+
+      /* ---------------------------------------------------------------
+         3. Interactive Canvas Simulator: Flow Matching vs DDPM
+      --------------------------------------------------------------- */
+      var canvas = document.getElementById("sim-canvas");
+      var ctx = canvas.getContext("2d");
+      var tSlider = document.getElementById("sim-t-slider");
+      var tDisplay = document.getElementById("sim-t-display");
+      var statSignal = document.getElementById("stat-signal");
+      var statNoise = document.getElementById("stat-noise");
+      var statSnr = document.getElementById("stat-snr");
+      var btnFlow = document.getElementById("sim-mode-flow");
+      var btnDdpm = document.getElementById("sim-mode-ddpm");
+      var btnPlay = document.getElementById("sim-play-btn");
+
+      var simMode = "flow"; // "flow" or "ddpm"
+      var animFrameId = null;
+
+      // Deterministic PRNG for clean spiral points + paired noise endpoints
+      function mulberry32(seed) {
+        return function () {
+          var t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      var rng = mulberry32(1337);
+      function randNormal() {
+        var u1 = Math.max(1e-6, rng());
+        var u2 = rng();
+        return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+      }
+
+      var NUM_PTS = 240;
+      var particles = [];
+      for (var i = 0; i < NUM_PTS; i++) {
+        var theta = 1.5 * Math.PI + (3.0 * Math.PI * i) / (NUM_PTS - 1);
+        var rad = 0.11 * theta;
+        var x0 = rad * Math.cos(theta) + randNormal() * 0.03;
+        var y0 = rad * Math.sin(theta) + randNormal() * 0.03;
+        var nx = randNormal() * 1.0;
+        var ny = randNormal() * 1.0;
+        var jitterPhase = rng() * Math.PI * 2.0;
+        particles.push({ x0: x0, y0: y0, nx: nx, ny: ny, jitterPhase: jitterPhase });
+      }
+
+      function getWeights(t, mode) {
+        if (mode === "flow") {
+          return { sig: 1.0 - t, noi: t };
+        }
+        // Cosine-like DDPM alpha_bar approximation: alpha_bar(t) = cos^2(t * pi/2)
+        var alphaBar = Math.pow(Math.cos(t * Math.PI * 0.5), 2);
+        return { sig: Math.sqrt(alphaBar), noi: Math.sqrt(Math.max(0, 1.0 - alphaBar)) };
+      }
+
+      function posAt(p, t, mode) {
+        var w = getWeights(t, mode);
+        var px = w.sig * p.x0 + w.noi * p.nx;
+        var py = w.sig * p.y0 + w.noi * p.ny;
+        if (mode === "ddpm" && t > 0.02 && t < 0.98) {
+          // Subtle illustrative stochastic wiggle for DDPM reverse SDE feel
+          var wig = 0.14 * Math.sin(t * Math.PI) * Math.sin(t * 18.0 + p.jitterPhase);
+          var wig2 = 0.14 * Math.sin(t * Math.PI) * Math.cos(t * 15.0 + p.jitterPhase);
+          px += wig;
+          py += wig2;
+        }
+        return { x: px, y: py };
+      }
+
+      function toCanvasXY(x, y) {
+        var scale = 68;
+        return {
+          cx: canvas.width * 0.5 + x * scale,
+          cy: canvas.height * 0.5 - y * scale
+        };
+      }
+
+      function drawSim() {
+        var t = parseFloat(tSlider.value);
+        tDisplay.textContent = t.toFixed(2);
+        var w = getWeights(t, simMode);
+        statSignal.textContent = w.sig.toFixed(3);
+        statNoise.textContent = w.noi.toFixed(3);
+        if (w.noi < 1e-4) {
+          statSnr.textContent = "+Inf dB (Clean)";
+        } else if (w.sig < 1e-4) {
+          statSnr.textContent = "-Inf dB (Pure Noise)";
+        } else {
+          var db = 20 * Math.log10(w.sig / w.noi);
+          statSnr.textContent = (db >= 0 ? "+" : "") + db.toFixed(1) + " dB";
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle axes
+        ctx.strokeStyle = "#e7e5e4";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height * 0.5);
+        ctx.lineTo(canvas.width, canvas.height * 0.5);
+        ctx.moveTo(canvas.width * 0.5, 0);
+        ctx.lineTo(canvas.width * 0.5, canvas.height);
+        ctx.stroke();
+
+        // Draw faint target spiral ghost
+        ctx.fillStyle = "rgba(28, 25, 23, 0.09)";
+        particles.forEach(function (p) {
+          var c = toCanvasXY(p.x0, p.y0);
+          ctx.beginPath();
+          ctx.arc(c.cx, c.cy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Draw 12 sample trajectories from t=1 down to current t
+        for (var k = 0; k < particles.length; k += 20) {
+          var pt = particles[k];
+          ctx.strokeStyle = simMode === "flow" ? "rgba(124, 58, 237, 0.45)" : "rgba(37, 99, 235, 0.45)";
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (var s = 0; s <= 24; s++) {
+            var ts = 1.0 - ((1.0 - t) * s) / 24;
+            var pPos = posAt(pt, ts, simMode);
+            var cPos = toCanvasXY(pPos.x, pPos.y);
+            if (s === 0) ctx.moveTo(cPos.cx, cPos.cy);
+            else ctx.lineTo(cPos.cx, cPos.cy);
+          }
+          ctx.stroke();
+        }
+
+        // Draw all active particles at timestep t
+        ctx.fillStyle = simMode === "flow" ? "#7c3aed" : "#2563eb";
+        particles.forEach(function (p) {
+          var pos = posAt(p, t, simMode);
+          var c = toCanvasXY(pos.x, pos.y);
+          ctx.beginPath();
+          ctx.arc(c.cx, c.cy, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      tSlider.addEventListener("input", function () {
+        if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+        drawSim();
+      });
+      btnFlow.addEventListener("click", function () {
+        simMode = "flow";
+        btnFlow.classList.add("active");
+        btnDdpm.classList.remove("active");
+        drawSim();
+      });
+      btnDdpm.addEventListener("click", function () {
+        simMode = "ddpm";
+        btnDdpm.classList.add("active");
+        btnFlow.classList.remove("active");
+        drawSim();
+      });
+      btnPlay.addEventListener("click", function () {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        var currentT = 1.0;
+        function tick() {
+          currentT = Math.max(0.0, currentT - 0.012);
+          tSlider.value = currentT.toFixed(2);
+          drawSim();
+          if (currentT > 0.0) {
+            animFrameId = requestAnimationFrame(tick);
+          } else {
+            animFrameId = null;
+          }
+        }
+        tick();
+      });
+      drawSim();
+
+      /* ---------------------------------------------------------------
+         4. Interactive Architecture Explorer (SVG Blueprints)
+      --------------------------------------------------------------- */
+      var archData = {
+        unet: {
+          desc: "<strong>U-Net (DDPM, LDM, SD 1.5, SDXL):</strong> Compresses spatial features through convolutional downsampling stages (16&times;16 &rarr; 8&times;8 &rarr; 4&times;4), injects timestep via FiLM/AdaGN scale-and-shift, attends one-way to frozen CLIP text at the bottleneck, and upsamples with skip connections.",
+          svg: '<svg viewBox="0 0 760 220" width="100%" height="220">' +
+            '<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e"/></marker></defs>' +
+            '<rect x="15" y="25" width="110" height="55" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="70" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Noisy Latent x_t</text><text x="70" y="67" text-anchor="middle" font-size="11" fill="#57534e">[B, C, H, W]</text>' +
+            '<rect x="160" y="25" width="110" height="55" rx="8" fill="#faf9f6" stroke="#78716c" stroke-width="1.5"/><text x="215" y="50" text-anchor="middle" font-size="12" font-weight="700">Conv Encoder</text><text x="215" y="67" text-anchor="middle" font-size="11" fill="#57534e">+ FiLM(t)</text>' +
+            '<rect x="305" y="105" width="145" height="65" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/><text x="377" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Bottleneck</text><text x="377" y="147" text-anchor="middle" font-size="11" fill="#57534e">1-Way Cross-Attn</text><text x="377" y="161" text-anchor="middle" font-size="10" fill="#2563eb">(Q=Img, K/V=Text)</text>' +
+            '<rect x="315" y="18" width="125" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/><text x="377" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Frozen Text (CLIP)</text>' +
+            '<rect x="485" y="25" width="110" height="55" rx="8" fill="#faf9f6" stroke="#78716c" stroke-width="1.5"/><text x="540" y="50" text-anchor="middle" font-size="12" font-weight="700">Conv Decoder</text><text x="540" y="67" text-anchor="middle" font-size="11" fill="#57534e">+ FiLM(t)</text>' +
+            '<rect x="630" y="25" width="115" height="55" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="687" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Predicted Noise</text><text x="687" y="67" text-anchor="middle" font-size="11" fill="#57534e">eps_theta / v_theta</text>' +
+            '<line x1="125" y1="52" x2="156" y2="52" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr)"/>' +
+            '<path d="M 215 80 L 215 137 L 301 137" fill="none" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr)"/>' +
+            '<path d="M 450 137 L 540 137 L 540 84" fill="none" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr)"/>' +
+            '<line x1="595" y1="52" x2="626" y2="52" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr)"/>' +
+            '<line x1="377" y1="58" x2="377" y2="101" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr)"/>' +
+            '<line x1="270" y1="42" x2="481" y2="42" stroke="#0d9488" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr)"/>' +
+            '<text x="377" y="34" text-anchor="middle" font-size="10.5" fill="#0f766e" font-weight="600" dy="18">U-Net Skip Connection</text>' +
+            '</svg>'
+        },
+        dit: {
+          desc: "<strong>DiT (Peebles &amp; Xie, PixArt, Sora):</strong> Removes convolutions completely. Patchifies the 2D latent into a 1D sequence of patch tokens, adds positional embeddings, and processes them with standard Transformer blocks modulated by <strong>adaLN-Zero</strong>.",
+          svg: '<svg viewBox="0 0 760 205" width="100%" height="205">' +
+            '<defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e"/></marker></defs>' +
+            '<rect x="15" y="65" width="105" height="65" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="67" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Noisy Latent</text><text x="67" y="110" text-anchor="middle" font-size="11" fill="#57534e">[B, C, H, W]</text>' +
+            '<rect x="150" y="65" width="115" height="65" rx="8" fill="#faf9f6" stroke="#78716c" stroke-width="1.5"/><text x="207" y="93" text-anchor="middle" font-size="12" font-weight="700">Patchify + Pos</text><text x="207" y="110" text-anchor="middle" font-size="11" fill="#57534e">[B, N_patches, D]</text>' +
+            '<rect x="295" y="45" width="185" height="105" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/><text x="387" y="72" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">N &times; DiT Blocks</text><text x="387" y="93" text-anchor="middle" font-size="11" fill="#1c1917">Self-Attention + MLP</text><text x="387" y="113" text-anchor="middle" font-size="11" fill="#d97706" font-weight="700">adaLN-Zero (scale, shift, gate=0)</text><text x="387" y="132" text-anchor="middle" font-size="10.5" fill="#57534e">Global patch mixing</text>' +
+            '<rect x="315" y="165" width="145" height="32" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/><text x="387" y="185" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">t_emb + cond_emb</text>' +
+            '<rect x="510" y="65" width="105" height="65" rx="8" fill="#faf9f6" stroke="#78716c" stroke-width="1.5"/><text x="562" y="93" text-anchor="middle" font-size="12" font-weight="700">Unpatchify</text><text x="562" y="110" text-anchor="middle" font-size="11" fill="#57534e">Linear -> 2D Grid</text>' +
+            '<rect x="645" y="65" width="100" height="65" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="695" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Velocity v_theta</text><text x="695" y="110" text-anchor="middle" font-size="11" fill="#57534e">[B, C, H, W]</text>' +
+            '<line x1="120" y1="97" x2="146" y2="97" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr2)"/>' +
+            '<line x1="265" y1="97" x2="291" y2="97" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr2)"/>' +
+            '<line x1="480" y1="97" x2="506" y2="97" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr2)"/>' +
+            '<line x1="615" y1="97" x2="641" y2="97" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr2)"/>' +
+            '<line x1="387" y1="165" x2="387" y2="154" stroke="#d97706" stroke-width="1.8" marker-end="url(#arr2)"/>' +
+            '</svg>'
+        },
+        mmdit: {
+          desc: "<strong>MMDiT (SD3 &amp; FLUX — Current Visual SOTA):</strong> Text tokens (T5-XXL + CLIP) and image patches start in <em>separate</em> streams with independent weights, meet inside <strong>Joint Bidirectional Attention</strong> so both modalities update one another, then merge into Single-Stream blocks.",
+          svg: '<svg viewBox="0 0 760 225" width="100%" height="225">' +
+            '<defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e"/></marker></defs>' +
+            '<rect x="15" y="25" width="135" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="82" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">Text Tokens</text><text x="82" y="64" text-anchor="middle" font-size="10.5" fill="#57534e">T5-XXL + CLIP</text>' +
+            '<rect x="15" y="135" width="135" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="82" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">Image Patches</text><text x="82" y="174" text-anchor="middle" font-size="10.5" fill="#57534e">VAE + 2D RoPE</text>' +
+            '<rect x="185" y="25" width="120" height="50" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/><text x="245" y="47" text-anchor="middle" font-size="11.5" font-weight="700">Text QKV / Norm</text><text x="245" y="63" text-anchor="middle" font-size="10" fill="#57534e">(Separate Weights)</text>' +
+            '<rect x="185" y="135" width="120" height="50" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/><text x="245" y="157" text-anchor="middle" font-size="11.5" font-weight="700">Img QKV / Norm</text><text x="245" y="173" text-anchor="middle" font-size="10" fill="#57534e">(Separate Weights)</text>' +
+            '<rect x="335" y="40" width="145" height="130" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.2"/><text x="407" y="82" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">Joint Bidirectional</text><text x="407" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f766e">Attention</text><text x="407" y="122" text-anchor="middle" font-size="10.5" fill="#1c1917">[Text ; Image]</text><text x="407" y="140" text-anchor="middle" font-size="10.5" fill="#57534e">Both streams co-evolve!</text>' +
+            '<rect x="510" y="65" width="115" height="80" rx="8" fill="#faf9f6" stroke="#78716c" stroke-width="1.8"/><text x="567" y="98" text-anchor="middle" font-size="11.5" font-weight="700">Single-Stream</text><text x="567" y="114" text-anchor="middle" font-size="11.5" font-weight="700">Blocks (FLUX)</text><text x="567" y="132" text-anchor="middle" font-size="10" fill="#57534e">Shared weights</text>' +
+            '<rect x="655" y="75" width="92" height="60" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="701" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">Unpatchify</text><text x="701" y="118" text-anchor="middle" font-size="10.5" fill="#57534e">v_theta</text>' +
+            '<line x1="150" y1="50" x2="181" y2="50" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr3)"/>' +
+            '<line x1="150" y1="160" x2="181" y2="160" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr3)"/>' +
+            '<line x1="305" y1="55" x2="331" y2="75" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr3)"/>' +
+            '<line x1="305" y1="155" x2="331" y2="135" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr3)"/>' +
+            '<line x1="480" y1="105" x2="506" y2="105" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr3)"/>' +
+            '<line x1="625" y1="105" x2="651" y2="105" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr3)"/>' +
+            '</svg>'
+        },
+        transfusion: {
+          desc: "<strong>Transfusion (Meta AI — Unified AR + Diffusion):</strong> Eliminates separate text encoders and separate diffusion U-Nets. Interleaves discrete text tokens and continuous image patches (wrapped in <code>&lt;BOI&gt; ... &lt;EOI&gt;</code>) through <strong>ONE shared Transformer</strong> with a hybrid attention mask, outputting BOTH next-token logits AND image velocity!",
+          svg: '<svg viewBox="0 0 760 230" width="100%" height="230">' +
+            '<defs><marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#57534e"/></marker></defs>' +
+            '<rect x="15" y="20" width="150" height="48" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="90" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">Discrete Text Tokens</text><text x="90" y="58" text-anchor="middle" font-size="10" fill="#57534e">Embedding Lookup</text>' +
+            '<rect x="15" y="155" width="150" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="90" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">Noisy Image Patches</text><text x="90" y="194" text-anchor="middle" font-size="10" fill="#57534e">Linear/UNet-Up + t_emb</text>' +
+            '<rect x="200" y="75" width="115" height="75" rx="8" fill="#faf9f6" stroke="#78716c" stroke-width="1.5"/><text x="257" y="102" text-anchor="middle" font-size="11.5" font-weight="700">Interleaved Seq</text><text x="257" y="120" text-anchor="middle" font-size="10" fill="#2563eb">[Text, &lt;BOI&gt;,</text><text x="257" y="134" text-anchor="middle" font-size="10" fill="#7c3aed">P1..PN, &lt;EOI&gt;]</text>' +
+            '<rect x="345" y="55" width="205" height="115" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2.4"/><text x="447" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">ONE Shared Transformer</text><text x="447" y="114" text-anchor="middle" font-size="11" fill="#1c1917">Hybrid Attention Mask:</text><text x="447" y="132" text-anchor="middle" font-size="10.5" fill="#2563eb">Causal (Text)</text><text x="447" y="148" text-anchor="middle" font-size="10.5" fill="#7c3aed">+ Bidirectional (&lt;BOI&gt;..&lt;EOI&gt;)</text>' +
+            '<rect x="585" y="22" width="155" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="662" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">LM Head &rarr; L_LM</text><text x="662" y="60" text-anchor="middle" font-size="10" fill="#57534e">Next-Token Cross-Entropy</text>' +
+            '<rect x="585" y="152" width="155" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="662" y="174" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">Image Head &rarr; L_Diff</text><text x="662" y="190" text-anchor="middle" font-size="10" fill="#57534e">Velocity / Noise MSE</text>' +
+            '<line x1="165" y1="44" x2="196" y2="92" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr4)"/>' +
+            '<line x1="165" y1="180" x2="196" y2="132" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr4)"/>' +
+            '<line x1="315" y1="112" x2="341" y2="112" stroke="#57534e" stroke-width="1.8" marker-end="url(#arr4)"/>' +
+            '<line x1="550" y1="90" x2="581" y2="52" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr4)"/>' +
+            '<line x1="550" y1="135" x2="581" y2="174" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr4)"/>' +
+            '</svg>'
+        }
+      };
+
+      var archBtns = Array.prototype.slice.call(document.querySelectorAll("[data-arch]"));
+      var archTextEl = document.getElementById("arch-detail-text");
+      var archSvgEl = document.getElementById("arch-svg-box");
+
+      function selectArch(key) {
+        archBtns.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-arch") === key);
+        });
+        archTextEl.innerHTML = archData[key].desc;
+        archSvgEl.innerHTML = archData[key].svg;
+      }
+      archBtns.forEach(function (b) {
+        b.addEventListener("click", function () { selectArch(b.getAttribute("data-arch")); });
+      });
+      selectArch("unet");
+
+      /* ---------------------------------------------------------------
+         5. Interactive Transfusion Hybrid Attention Mask Visualizer
+      --------------------------------------------------------------- */
+      var seqTokens = [
+        { lbl: "<BOS>", type: "txt" },
+        { lbl: "A", type: "txt" },
+        { lbl: "red", type: "txt" },
+        { lbl: "cat", type: "txt" },
+        { lbl: "<BOI>", type: "txt" },
+        { lbl: "P1", type: "img" },
+        { lbl: "P2", type: "img" },
+        { lbl: "P3", type: "img" },
+        { lbl: "P4", type: "img" },
+        { lbl: "<EOI>", type: "txt" }
+      ];
+      var attnGrid = document.getElementById("attn-grid");
+      var attnExplainBody = document.getElementById("attn-explain-body");
+      var IMG_START = 5;
+      var IMG_END = 8;
+
+      function isAllowed(q, k) {
+        if (k <= q) return true;
+        if (q >= IMG_START && q <= IMG_END && k >= IMG_START && k <= IMG_END) return true;
+        return false;
+      }
+
+      // Build header corner + column headers
+      attnGrid.innerHTML = "<div></div>" + seqTokens.map(function (t) {
+        return '<div class="attn-hdr">' + t.lbl + '</div>';
+      }).join("");
+
+      var cellMatrix = [];
+      var rowLabels = [];
+      seqTokens.forEach(function (qt, qIdx) {
+        var rLbl = document.createElement("div");
+        rLbl.className = "attn-row-lbl " + qt.type;
+        rLbl.textContent = qt.lbl;
+        attnGrid.appendChild(rLbl);
+        rowLabels.push(rLbl);
+
+        var rowCells = [];
+        seqTokens.forEach(function (kt, kIdx) {
+          var cell = document.createElement("div");
+          var allowed = isAllowed(qIdx, kIdx);
+          cell.className = "attn-cell" + (allowed ? (qt.type === "img" ? " allowed-img" : " allowed-txt") : "");
+          attnGrid.appendChild(cell);
+          rowCells.push(cell);
+        });
+        cellMatrix.push(rowCells);
+
+        function highlightRow() {
+          rowLabels.forEach(function (l, i) { l.classList.toggle("active-row", i === qIdx); });
+          cellMatrix.forEach(function (row, r) {
+            row.forEach(function (c) { c.classList.toggle("row-highlight", r === qIdx); });
+          });
+          var attended = seqTokens.filter(function (_, kIdx) { return isAllowed(qIdx, kIdx); }).map(function (x) { return x.lbl; });
+          var reason = qt.type === "img"
+            ? "Because <code>" + qt.lbl + "</code> is a <strong>continuous image patch</strong> inside <code>&lt;BOI&gt;..&lt;EOI&gt;</code>, it attends <strong>bidirectionally</strong> to ALL patches <code>P1..P4</code> (so the whole image stays spatially coherent!) AND causally to the preceding prompt <code>&lt;BOS&gt; A red cat &lt;BOI&gt;</code>."
+            : (qIdx === 9
+              ? "Because <code>&lt;EOI&gt;</code> comes after the image, causal attention lets it see <strong>both the prompt AND all finished image patches</strong>, enabling the model to continue writing text about the image it just drew!"
+              : "Because <code>" + qt.lbl + "</code> is a <strong>discrete text token</strong>, it uses strictly <strong>causal</strong> attention (<code>k &le; q</code>) so next-token prediction cannot cheat by peeking ahead.");
+          attnExplainBody.innerHTML =
+            '<div><strong>Query:</strong> <code>' + qt.lbl + '</code> (' + (qt.type === "img" ? "Image Patch" : "Text Token") + ')</div>' +
+            '<div style="margin:6px 0;"><strong>Attends to (' + attended.length + '/10):</strong> <code>' + attended.join(", ") + '</code></div>' +
+            '<div style="color:var(--ink-muted); font-size:13.5px;">' + reason + '</div>';
+        }
+        rLbl.addEventListener("mouseenter", highlightRow);
+        rLbl.addEventListener("click", highlightRow);
+      });
+      // Initialize highlight on P2 (row 6) so the bidirectional square is immediately obvious
+      rowLabels[6].click();
+
+      /* ---------------------------------------------------------------
+         6. Interactive Data Flow (Training vs Inference)
+      --------------------------------------------------------------- */
+      var dataFlows = {
+        "mmdit-train": {
+          title: "MMDiT / DiT — Training Pass (1 Parallel Forward Pass, No Loop!)",
+          steps: [
+            "1. Encode clean training image via <strong>Frozen VAE Encoder</strong> &rarr; latent <code>x<sub>0</sub> [B, 16, H/8, W/8]</code>.",
+            "2. Encode text prompt via <strong>Frozen T5-XXL + CLIP</strong> &rarr; text embeddings <code>[B, L_txt, D]</code> (dropped to null ~15% of the time for CFG training).",
+            "3. Sample <strong>ONE random timestep</strong> <code>t ~ logit-normal(0, 1)</code> and Gaussian noise <code>&epsilon; ~ N(0, I)</code>.",
+            "4. Mix cleanly: <code>x<sub>t</sub> = (1 &minus; t)x<sub>0</sub> + t&epsilon;</code>, patchify <code>x<sub>t</sub></code> into <code>N</code> tokens, and run <strong>ONE single forward pass</strong> to predict velocity <code>v<sub>&theta;</sub>(x<sub>t</sub>, t, text)</code>.",
+            "5. Compute <code>MSE(v<sub>&theta;</sub>, &epsilon; &minus; x<sub>0</sub>)</code> and backpropagate into MMDiT weights."
+          ]
+        },
+        "mmdit-inf": {
+          title: "MMDiT / DiT — Inference Pass (Iterative Denoising Loop + CFG)",
+          steps: [
+            "1. Encode user prompt once via frozen T5-XXL + CLIP (and also prepare a blank <code>\"\"</code> null embedding for <abbr class='term' data-full='Classifier-Free Guidance' data-desc='Runs conditional and unconditional passes and extrapolates to sharpen prompt alignment.'>CFG</abbr>).",
+            "2. Sample starting pure noise latent <code>x<sub>1</sub> ~ N(0, I)</code> (no VAE Encoder used!).",
+            "3. Loop <code>k = 0 &hellip; K&minus;1</code> (e.g., 28 steps from <code>t=1.0 &rarr; 0.0</code>): run MMDiT on <code>(x<sub>t</sub>, t, prompt)</code> and <code>(x<sub>t</sub>, t, null)</code>, combine <code>v = v<sub>uncond</sub> + w(v<sub>cond</sub> &minus; v<sub>uncond</sub>)</code>, and step <code>x<sub>t&minus;&Delta;t</sub> = x<sub>t</sub> &minus; &Delta;t &middot; v</code>.",
+            "4. After the final step hits <code>x<sub>0</sub></code>, pass <code>x<sub>0</sub></code> once through the <strong>Frozen VAE Decoder</strong> &rarr; crisp RGB pixels!"
+          ]
+        },
+        "tf-train": {
+          title: "Transfusion — Training Pass (Text NTP + Image Diffusion Simultaneously)",
+          steps: [
+            "1. Take an interleaved document (e.g., text + image + more text). Encode images via frozen VAE &rarr; clean patches <code>x<sub>0</sub></code>.",
+            "2. Sample ONE random timestep <code>t</code> and noise <code>&epsilon;</code>, corrupt patches to <code>x<sub>t</sub></code>, and wrap them with <code>&lt;BOI&gt; ... &lt;EOI&gt;</code>.",
+            "3. Concatenate clean discrete text embeddings and noisy image patch vectors into <strong>ONE unified sequence</strong> with Transfusion's <strong>Hybrid Attention Mask</strong>.",
+            "4. Run <strong>ONE forward pass</strong> of the shared Transformer: text hidden states go to <code>lm_head</code> (&rarr; Cross-Entropy <code>L<sub>LM</sub></code>), image patch states go to <code>image_head</code> (&rarr; Velocity/Noise MSE <code>L<sub>Diff</sub></code>).",
+            "5. Backpropagate <code>L<sub>LM</sub> + &lambda;&middot;L<sub>Diff</sub></code> into the single shared Transformer!"
+          ]
+        },
+        "tf-inf": {
+          title: "Transfusion — Inference Pass (Dynamic AR &harr; Diffusion Switching)",
+          steps: [
+            "1. <strong>Autoregressive Text Mode:</strong> Generate text 1 token at a time using causal attention + <strong>KV Cache</strong>.",
+            "2. <strong>Mode Switch Trigger:</strong> The moment <code>lm_head</code> samples the special <code>&lt;BOI&gt;</code> token, pause text decoding!",
+            "3. <strong>Diffusion Mode:</strong> Append <code>N</code> pure-noise image patch slots, turn on bidirectional attention inside those <code>N</code> slots, and loop <code>K</code> denoising steps <strong>reusing the text KV Cache</strong>.",
+            "4. <strong>Resume Text Mode:</strong> Once image patches reach <code>t=0</code>, freeze them, append <code>&lt;EOI&gt;</code> (which attends to the finished image!), and resume writing text!"
+          ]
+        }
+      };
+
+      var dfBtns = [
+        ["flow-btn-mmdit-train", "mmdit-train"],
+        ["flow-btn-mmdit-inf", "mmdit-inf"],
+        ["flow-btn-tf-train", "tf-train"],
+        ["flow-btn-tf-inf", "tf-inf"]
+      ];
+      var dfContent = document.getElementById("dataflow-content");
+
+      function selectDataFlow(key) {
+        dfBtns.forEach(function (pair) {
+          document.getElementById(pair[0]).classList.toggle("active", pair[1] === key);
+        });
+        var item = dataFlows[key];
+        dfContent.innerHTML =
+          '<div class="stepper-body">' +
+          '<h4 style="margin:0 0 10px;">' + item.title + '</h4>' +
+          '<ul style="margin:0; padding-left:20px;">' +
+          item.steps.map(function (s) { return '<li style="margin-bottom:6px;">' + s + '</li>'; }).join("") +
+          '</ul></div>';
+      }
+      dfBtns.forEach(function (pair) {
+        document.getElementById(pair[0]).addEventListener("click", function () { selectDataFlow(pair[1]); });
+      });
+      selectDataFlow("mmdit-train");
+
+      /* ---------------------------------------------------------------
+         7. Interactive 6-Step Training Loop Stepper
+      --------------------------------------------------------------- */
+      var trainSteps = [
+        {
+          pill: "1. Encode Batch",
+          title: "Step 1: Sample Data & Compress to Latent",
+          body: "Grab a batch of <code>B</code> clean (image, caption) pairs. Pass images through the <strong>frozen VAE Encoder</strong> to get clean latents <code>x<sub>0</sub></code> (e.g., <code>[B, 16, 128, 128]</code>). Encode captions (with 10&ndash;15% random dropout to <code>\"\"</code> so the model learns unconditional generation for CFG)."
+        },
+        {
+          pill: "2. Sample t & Noise",
+          title: "Step 2: Sample Random Timestep t & Noise &epsilon;",
+          body: "For each item in the batch independently, sample a random noise level <code>t</code> (uniform or logit-normal in <code>[0, 1]</code>) and fresh Gaussian noise <code>&epsilon; ~ N(0, I)</code> matching the exact shape of <code>x<sub>0</sub></code>. Different items in the same batch see different noise levels!"
+        },
+        {
+          pill: "3. Corrupt x_0 -> x_t",
+          title: "Step 3: Construct Noisy Input x_t",
+          body: "Compute <code>x<sub>t</sub> = (1 &minus; t)x<sub>0</sub> + t&epsilon;</code> (Flow Matching) or <code>&radic;&alpha;&#772;<sub>t</sub> x<sub>0</sub> + &radic;(1&minus;&alpha;&#772;<sub>t</sub>) &epsilon;</code> (DDPM). This is a single vectorized addition—no sequential forward loop needed during training!"
+        },
+        {
+          pill: "4. Forward Pass",
+          title: "Step 4: Predict Noise or Velocity",
+          body: "Feed <code>(x<sub>t</sub>, t, text)</code> into the denoiser (U-Net / DiT / MMDiT / Transfusion) to get prediction <code>v<sub>&theta;</sub>(x<sub>t</sub>, t, text)</code>. In Transfusion, clean text tokens sit in the very same sequence and also emit next-token logits."
+        },
+        {
+          pill: "5. Compute Loss",
+          title: "Step 5: Evaluate Regression (and LM) Loss",
+          body: "Compute <code>L<sub>FM</sub> = MSE(v<sub>&theta;</sub>, &epsilon; &minus; x<sub>0</sub>)</code>. In Transfusion, add the text language-modeling loss: <code>L<sub>total</sub> = L<sub>LM</sub> + &lambda; &middot; L<sub>Diff</sub></code>."
+        },
+        {
+          pill: "6. Backprop + EMA",
+          title: "Step 6: Backpropagate, Optimizer Step & EMA Update",
+          body: "Call <code>loss.backward()</code> and <code>optimizer.step()</code> (usually AdamW) to update trainable Transformer/UNet weights <code>&theta;</code>. Frozen VAE/text encoders stay untouched. Finally, update the smoothed shadow weights: <code>&theta;<sub>EMA</sub> &larr; 0.9999&thinsp;&theta;<sub>EMA</sub> + 0.0001&thinsp;&theta;</code>."
+        }
+      ];
+      var trainIdx = 0;
+      var trainPillsEl = document.getElementById("train-step-pills");
+      var trainBodyEl = document.getElementById("train-step-body");
+
+      function renderTrainStep() {
+        trainPillsEl.innerHTML = trainSteps.map(function (st, i) {
+          return '<button class="step-pill ' + (i === trainIdx ? "active" : "") + '" data-tidx="' + i + '">' + st.pill + '</button>';
+        }).join("");
+        Array.prototype.slice.call(trainPillsEl.querySelectorAll(".step-pill")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            trainIdx = parseInt(btn.getAttribute("data-tidx"), 10);
+            renderTrainStep();
+          });
+        });
+        trainBodyEl.innerHTML = '<h4 style="margin:0 0 8px;">' + trainSteps[trainIdx].title + '</h4><p style="margin:0;">' + trainSteps[trainIdx].body + '</p>';
+      }
+      document.getElementById("train-prev-btn").addEventListener("click", function () {
+        trainIdx = (trainIdx - 1 + trainSteps.length) % trainSteps.length;
+        renderTrainStep();
+      });
+      document.getElementById("train-next-btn").addEventListener("click", function () {
+        trainIdx = (trainIdx + 1) % trainSteps.length;
+        renderTrainStep();
+      });
+      renderTrainStep();
+
+      /* ---------------------------------------------------------------
+         8. Interactive 4-Phase Transfusion RL & Backprop Stepper
+      --------------------------------------------------------------- */
+      var rlPhases = [
+        {
+          pill: "Phase 1: Group Rollout (no_grad)",
+          title: "Phase 1: Generate G Candidates per Prompt (torch.no_grad)",
+          body: "<p>For a prompt <code>c</code>, sample <code>G</code> (e.g., 16) complete multimodal trajectories under <code>torch.no_grad()</code>—<strong>zero activation graph is stored</strong>:</p>" +
+                "<ul><li><strong style='color:var(--text-blue);'>Text AR Rollout:</strong> Sample plan/reasoning tokens <code>y<sub>1..M</sub></code> + <code>&lt;BOI&gt;</code>; record scalar <code>old_text_logprobs</code>.</li>" +
+                "<li><strong style='color:var(--diff-violet);'>Diffusion SDE Rollout:</strong> Run <code>K</code> stochastic Flow-SDE steps <code>x<sub>1</sub> &rarr; &hellip; &rarr; x<sub>0</sub></code>; save detached states <code>(x<sub>t</sub>, x<sub>t&minus;&Delta;t</sub>)</code> and scalar <code>old_diff_logprobs</code>.</li></ul>"
+        },
+        {
+          pill: "Phase 2: Reward & Group Advantage",
+          title: "Phase 2: Score Outputs & Normalize Relative Advantages (No Critic!)",
+          body: "<p>Decode each <code>x<sub>0</sub><sup>(i)</sup></code> with the frozen VAE and evaluate the reward function <code>R<sup>(i)</sup> = Reward(c, y<sup>(i)</sup>, x<sub>0</sub><sup>(i)</sup>)</code> (can be an OCR check, aesthetic scorer, or layout verifier—no gradients needed!).</p>" +
+                "<div class='math-box' style='margin:8px 0;'>A<sup>(i)</sup> = ( R<sup>(i)</sup> &minus; mean(R<sup>(1..G)</sup>) ) / ( std(R<sup>(1..G)</sup>) + 10<sup>&minus;8</sup> )</div>" +
+                "<p style='margin:0;'>Better-than-average candidates in the group get <code>A<sup>(i)</sup> &gt; 0</code>; worse-than-average candidates get <code>A<sup>(i)</sup> &lt; 0</code>.</p>"
+        },
+        {
+          pill: "Phase 3: Step-wise Re-Eval + Backprop",
+          title: "Phase 3: Step-Wise Gradient Accumulation (How Backprop Actually Works)",
+          body: "<p>Instead of memory-exploding BPTT across all <code>K</code> steps, we re-evaluate <strong>one step at a time</strong> with gradients enabled:</p>" +
+                "<ol><li><strong>Text AR Loss:</strong> Re-run causal prefix <code>[c, y<sub>&lt;m</sub>]</code>, compute clipped GRPO ratio <code>r<sup>AR</sup></code> + text KL vs frozen <code>&pi;<sub>ref</sub></code>, and call <code>text_loss.backward()</code>.</li>" +
+                "<li><strong>Loop over k = 0 &hellip; K&minus;1 independently:</strong> Feed <em>detached</em> <code>(c, y, x<sub>t</sub>, t<sub>k</sub>)</code> through Transfusion once, compute <code>log &pi;<sub>&theta;</sub>(x<sub>t&minus;&Delta;t</sub> | x<sub>t</sub>)</code> and analytical Gaussian KL vs <code>&pi;<sub>ref</sub></code>, compute <code>step_loss / K</code>, and call <code>step_loss.backward()</code>!</li></ol>" +
+                "<p style='margin:0;'>PyTorch <strong>accumulates</strong> <code>.grad</code> across all <code>K</code> steps with constant <code>O(1)</code> memory in <code>K</code>!</p>"
+        },
+        {
+          pill: "Phase 4: Where Gradients Land",
+          title: "Phase 4: Cross-Modal Gradient Flow & Optimizer Update",
+          body: "<p>Before calling <code>optimizer.step()</code>, look at which parts of Transfusion receive gradients:</p>" +
+                "<ul><li><strong style='color:var(--text-blue);'><code>lm_head</code> &amp; text embeddings:</strong> Updated by <code>L<sub>GRPO</sub><sup>text</sup></code> AND—crucially—text representations inside the Transformer also receive gradients from <code>L<sub>GRPO</sub><sup>diff</sup></code> because image patches attend to the prompt &amp; plan tokens!</li>" +
+                "<li><strong style='color:var(--diff-violet);'><code>image_head</code> &amp; patch projections:</strong> Updated by <code>L<sub>GRPO</sub><sup>diff</sup></code> across all <code>K</code> SDE steps.</li>" +
+                "<li><strong style='color:var(--shared-teal);'><code>shared_transformer</code>:</strong> Updated jointly by <strong>both</strong> text and diffusion RL gradients!</li>" +
+                "<li><strong>Frozen:</strong> Reference policy <code>&pi;<sub>ref</sub></code>, VAE, and Reward Model receive zero updates.</li></ul>"
+        }
+      ];
+      var rlIdx = 0;
+      var rlPillsEl = document.getElementById("rl-step-pills");
+      var rlBodyEl = document.getElementById("rl-step-body");
+
+      function renderRlPhase() {
+        rlPillsEl.innerHTML = rlPhases.map(function (st, i) {
+          return '<button class="step-pill ' + (i === rlIdx ? "active" : "") + '" data-ridx="' + i + '">' + st.pill + '</button>';
+        }).join("");
+        Array.prototype.slice.call(rlPillsEl.querySelectorAll(".step-pill")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            rlIdx = parseInt(btn.getAttribute("data-ridx"), 10);
+            renderRlPhase();
+          });
+        });
+        rlBodyEl.innerHTML = '<h4 style="margin:0 0 8px;">' + rlPhases[rlIdx].title + '</h4>' + rlPhases[rlIdx].body;
+      }
+      document.getElementById("rl-prev-btn").addEventListener("click", function () {
+        rlIdx = (rlIdx - 1 + rlPhases.length) % rlPhases.length;
+        renderRlPhase();
+      });
+      document.getElementById("rl-next-btn").addEventListener("click", function () {
+        rlIdx = (rlIdx + 1) % rlPhases.length;
+        renderRlPhase();
+      });
+      renderRlPhase();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemanja Rakićević — “Mana” Rover</title>
+  <meta name="description" content="Preliminary analysis of planetary rover locomotion diagnostics using sequential machine learning on the Mana rover at LAAS-CNRS.">
+  <meta name="author" content="Nemanja Rakićević">
+  <link rel="icon" href="../img/hal9000.ico">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="projects" data-base="..">
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar-mount"></aside>
+
+    <main class="main-content">
+      <a class="back-link" href="../projects.html">← Back to Projects</a>
+
+      <header class="section-header">
+        <div class="eyebrow">Robotics · LAAS-CNRS</div>
+        <h1 class="page-title">“Mana” Rover Locomotion Diagnostics</h1>
+        <p class="page-intro">
+          Sequential machine learning analysis of wheel–terrain interactions and locomotion fault diagnostics for planetary rovers.
+        </p>
+
+        <div class="meta-strip">
+          <span><strong>Institution:</strong> <a href="https://www.laas.fr/public/en/ris" target="_blank" rel="noopener noreferrer">RIS, LAAS-CNRS Toulouse</a></span>
+          <span><strong>Date:</strong> 2013–2014</span>
+          <span><strong>Supervisor:</strong> <a href="https://homepages.laas.fr/simon/HomePage/Home.html" target="_blank" rel="noopener noreferrer">Simon Lacroix</a></span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          This project investigated rover locomotion monitoring and fault diagnostics across diverse terrain types (grass, rocks, asphalt) and locomotion regimes (nominal, rough, failure). It served as a preparatory study for a joint PhD project on <em>“Agile Locomotion for a Planetary Rover”</em> in collaboration with Astrium and ESA.
+        </p>
+        <p>
+          Although planetary rover chassis are mechanically engineered for high mobility, classical navigation loops (such as on ExoMars) are forced to circumnavigate even minor obstacles. Enabling controlled obstacle-crossing and terrain diagnostics is valuable both operationally and scientifically, and transfers directly to terrestrial search-and-rescue robotics.
+        </p>
+
+        <h2>Key Locomotion Challenges</h2>
+        <ul>
+          <li><strong>Occluded &amp; shifting terrain:</strong> When climbing rock piles, 3D range maps suffer heavy occlusion and the ground itself shifts under the wheels (rolling rocks, wheel slip), demanding tighter closed-loop locomotion control.</li>
+          <li><strong>Unmodeled wheel–soil interaction:</strong> On-board telemetry (wheel current/torque, encoder velocities, IMU) must compensate for poor prior knowledge of soil mechanics.</li>
+          <li><strong>Early slippage &amp; fault diagnosis:</strong> Inspired by the April 2005 Opportunity rover sand-trap incident (which took NASA engineers 5 weeks to resolve), detecting subtle slippage early is critical in visually uniform environments.</li>
+        </ul>
+
+        <h2>Data Collection &amp; Sequential Modeling</h2>
+        <p>
+          Experiments were conducted at LAAS-CNRS using the <strong>Mana</strong> rover across three expert-annotated classes (<em>normal</em>, <em>rough</em>, and <em>fault</em> locomotion), combining wheel velocity, motor torque, and IMU measurements. Sequential models explored included Conditional Random Fields (CRF), Hidden Markov Models (HMM), and Naive Bayes baselines.
+        </p>
+
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/laas1.png" alt="Mana rover data acquisition setup at LAAS-CNRS" loading="lazy">
+            <figcaption>Mana rover test platform and terrain data acquisition at LAAS-CNRS.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/laas7.jpg" alt="Mana rover experimental field test" loading="lazy">
+            <figcaption>Field test run across natural rough and obstacle terrain.</figcaption>
+          </figure>
+        </div>
+
+        <h3>Feature–Label Distributions</h3>
+        <p>
+          Visualizing expert-labeled locomotion regimes in wheel-difference space highlights the non-linear coupling between velocity and torque differentials across front/back and left/right wheel pairs:
+        </p>
+
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/laas2_vel.png" alt="Front-back wheel velocity difference distribution" loading="lazy">
+            <figcaption>Front–back wheel velocity difference vs. locomotion label.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/laas2_torque.png" alt="Front-back wheel torque difference distribution" loading="lazy">
+            <figcaption>Front–back wheel torque difference vs. locomotion label.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/laas3_vel.png" alt="Left-right wheel velocity difference distribution" loading="lazy">
+            <figcaption>Left–right wheel velocity difference vs. locomotion label.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/laas3_torque.png" alt="Left-right wheel torque difference distribution" loading="lazy">
+            <figcaption>Left–right wheel torque difference vs. locomotion label.</figcaption>
+          </figure>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemanja Rakićević — “Maximilian” (EUROBOT 2011)</title>
+  <meta name="description" content="Autonomous mobile competition robot built for EUROBOT 2011 and BSc thesis on RGB edge-based line following.">
+  <meta name="author" content="Nemanja Rakićević">
+  <link rel="icon" href="../img/hal9000.ico">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="projects" data-base="..">
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar-mount"></aside>
+
+    <main class="main-content">
+      <a class="back-link" href="../projects.html">← Back to Projects</a>
+
+      <header class="section-header">
+        <div class="eyebrow">BSc Thesis · Competition Robotics</div>
+        <h1 class="page-title">“Maximilian” (EUROBOT 2011)</h1>
+        <p class="page-intro">
+          Autonomous competition robot built from scratch for EUROBOT 2011, featuring dual RGB edge-alignment line following.
+        </p>
+
+        <div class="meta-strip">
+          <span><strong>Institution:</strong> FTN, University of Novi Sad</span>
+          <span><strong>Date:</strong> 2011</span>
+          <span><strong>Supervisor:</strong> Prof. Branislav Borovac</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          As team leader of a 5-person undergraduate team (with Vasilije Anojčić, Stefan Vorkapić, Voislav Zec, and Živko Crnojački), we designed and built an autonomous mobile robot from scratch to compete in the <strong>EUROBOT 2011</strong> championship. I led team logistics, power/sensor/microcontroller electronics, and the core strategy software. Our robot placed <strong>6th</strong> at the national qualifiers (highest among our cohort against senior and international teams), and its edge-tracking navigation system became my BSc thesis.
+        </p>
+
+        <h2>Arena &amp; Tasks</h2>
+        <p>
+          The 2011 chess-themed arena featured two competing robots collecting and placing King, Queen, and Pawn pieces on blue and red grid squares, requiring:
+        </p>
+        <ul>
+          <li>Detecting and gripping chess elements with front and internal lifting actuators.</li>
+          <li>Avoiding fixed table boundaries and the opposing robot via SHARP infrared distance sensors.</li>
+          <li>High-precision grid navigation using dual RGB color sensors (HDJD-S822-QR999).</li>
+        </ul>
+
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/eurobot1.png" alt="EUROBOT 2011 playing field layout" loading="lazy">
+            <figcaption>EUROBOT 2011 chess-themed arena layout.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/eurobot6.png" alt="Final assembled Maximilian robot" loading="lazy">
+            <figcaption>Final assembled “Maximilian” robot.</figcaption>
+          </figure>
+        </div>
+
+        <h2>Actuators &amp; Sensors</h2>
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/eurobot2.png" alt="Front grippers for chess pieces" loading="lazy">
+            <figcaption>Front actuators for gripping chess pieces.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/eurobot3.png" alt="Internal lift mechanism" loading="lazy">
+            <figcaption>Internal actuator for lifting game elements.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/eurobot4.png" alt="SHARP IR distance sensors" loading="lazy">
+            <figcaption>SHARP IR range sensors for obstacle and opponent avoidance.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/eurobot5.png" alt="HDJD-S822-QR999 RGB color sensor" loading="lazy">
+            <figcaption>RGB color sensor module used for grid edge detection.</figcaption>
+          </figure>
+        </div>
+
+        <h2>Edge-Alignment Line Following</h2>
+        <p>
+          To prevent wheel-slippage encoder drift from accumulating over a 90-second match, left and right RGB sensor pairs detect grid square edges to continuously re-align heading during straight motion and execute precise 6-step turns.
+        </p>
+
+        <figure class="project-figure">
+          <img src="../img/portfolio_data/eurobot7.png" alt="6-step turning alignment sequence" loading="lazy">
+          <figcaption>Six-step precise turning sequence calibrated via perpendicular grid edges.</figcaption>
+        </figure>
+
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/LYB5jWs84Cg" title="EUROBOT 2011 Maximilian Robot" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

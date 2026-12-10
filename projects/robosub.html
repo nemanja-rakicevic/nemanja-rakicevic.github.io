@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemanja Rakićević — “Cristoforo” Robosub</title>
+  <meta name="description" content="Autonomous Underwater Vehicle (AUV) electronics, power board design, and integration for NURC SAUC-E 2012.">
+  <meta name="author" content="Nemanja Rakićević">
+  <link rel="icon" href="../img/hal9000.ico">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="projects" data-base="..">
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar-mount"></aside>
+
+    <main class="main-content">
+      <a class="back-link" href="../projects.html">← Back to Projects</a>
+
+      <header class="section-header">
+        <div class="eyebrow">MSc Project · AUV Hardware</div>
+        <h1 class="page-title">“Cristoforo” Robosub (NURC SAUC-E)</h1>
+        <p class="page-intro">
+          Custom power distribution, sensor A/D interfacing, and waterproof electronics integration for an Autonomous Underwater Vehicle.
+        </p>
+
+        <div class="meta-strip">
+          <span><strong>Institution:</strong> <a href="https://www.unige.it/" target="_blank" rel="noopener noreferrer">Università degli Studi di Genova</a></span>
+          <span><strong>Date:</strong> 2012</span>
+          <span><strong>Supervisor:</strong> <a href="http://www.dibris.unige.it/en/casalino-giuseppe" target="_blank" rel="noopener noreferrer">Prof. Giuseppe Casalino</a></span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          As part of a 5-person EMARO team (with Luca Buoncompagni, Raffaello Camoriano, Thomas Genevois, and Gamal El Ghazaly), we built an Autonomous Underwater Vehicle (AUV) named <strong>Cristoforo</strong> for the 2012 <a href="http://sauc-europe.org/" target="_blank" rel="noopener noreferrer">NURC SAUC-E competition</a>.
+        </p>
+        <p>
+          My primary responsibility was designing, building, and testing the full electronics subsystem: custom power converters, sensor A/D conversion, thruster driver integration, and wiring harnesses inside a tightly constrained waterproof hull — alongside collaborating on mechanical assembly.
+        </p>
+
+        <h2>System Components</h2>
+        <ul>
+          <li><strong>Power supply:</strong> Four 6-cell LiPo batteries, emergency stop circuit, and a custom-designed power distribution board.</li>
+          <li><strong>Sensors &amp; actuation:</strong> Doppler Velocity Log (DVL), IMU, hydrophones, top/front cameras, thruster motors &amp; drivers, stepper actuator.</li>
+          <li><strong>Computation &amp; interconnects:</strong> PC104 stack, Arduino controller, waterproof bulkheads, and modular Molex connectors for a detachable end-cap.</li>
+        </ul>
+
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/nurc1.png" alt="Initial CAD model of Cristoforo AUV" loading="lazy">
+            <figcaption>Initial CAD layout showing major subsystem placement.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/nurc2.png" alt="Component placement inside the waterproof tube" loading="lazy">
+            <figcaption>Physical packaging inside the main pressure tube.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/nurc3.png" alt="Custom waterproof thruster connectors" loading="lazy">
+            <figcaption>Brass bulkhead connectors sealed for thruster power cables.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/nurc4.png" alt="AUV wiring diagram" loading="lazy">
+            <figcaption>Full system electrical wiring schematic.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/nurc5.png" alt="Custom power distribution board" loading="lazy">
+            <figcaption>Custom power board delivering regulated rails to all subsystems.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/nurc6.png" alt="Modular Molex harness inside lid" loading="lazy">
+            <figcaption>Modular Molex connectors allowing clean lid detachment.</figcaption>
+          </figure>
+        </div>
+
+        <figure class="project-figure">
+          <img src="../img/portfolio_data/nurc7.png" alt="Final assembled Cristoforo AUV" loading="lazy">
+          <figcaption>Final assembled Cristoforo AUV structure.</figcaption>
+        </figure>
+
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/A5jPsKnRdtY" title="Cristoforo AUV Test" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemanja Rakićević — “Cuatro” Rover</title>
+  <meta name="description" content="MSc thesis on fuzzy-logic local navigation and terrain mapping tested on JAXA's Cuatro rover at ISAS.">
+  <meta name="author" content="Nemanja Rakićević">
+  <link rel="icon" href="../img/hal9000.ico">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="projects" data-base="..">
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar-mount"></aside>
+
+    <main class="main-content">
+      <a class="back-link" href="../projects.html">← Back to Projects</a>
+
+      <header class="section-header">
+        <div class="eyebrow">MSc Thesis · Keio University &amp; JAXA ISAS</div>
+        <h1 class="page-title">“Cuatro” Rover Navigation &amp; Mapping</h1>
+        <p class="page-intro">
+          Fuzzy-logic local obstacle avoidance and 3D terrain roughness mapping implemented and validated on JAXA’s “Cuatro” testbed rover.
+        </p>
+
+        <div class="meta-strip">
+          <span><strong>Institution:</strong> <a href="http://www.yt.sd.keio.ac.jp/" target="_blank" rel="noopener noreferrer">Takahashi Lab, Keio University</a></span>
+          <span><strong>Date:</strong> 2013</span>
+          <span><strong>Supervisor:</strong> <a href="http://www.yt.sd.keio.ac.jp/member.html" target="_blank" rel="noopener noreferrer">Prof. Masaki Takahashi</a> (with Prof. Genya Ishigami at ISAS)</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          For my EMARO MSc thesis, I designed, implemented, and experimentally validated a fuzzy-logic local navigation and terrain mapping algorithm on physical hardware. Experiments were carried out over two testing sessions on the Japan Aerospace Exploration Agency’s (JAXA) testbed rover <strong>“Cuatro”</strong> at the Institute of Space and Aeronautical Science (ISAS), with the support of Prof. Genya Ishigami. The algorithm performed reliably across real-world trials and I defended the thesis with the highest grade.
+        </p>
+
+        <h2>Problem Statement &amp; Platform</h2>
+        <ul>
+          <li><strong>Local re-planning under occlusion:</strong> Handle obstacles missed by global path planners due to sensor dead-zones and terrain occlusions, while building a continuous map of explored terrain.</li>
+          <li><strong>Spatial terrain awareness:</strong> Incorporate global sub-goal headings alongside local terrain height, obstacle distance, and surface roughness.</li>
+          <li><strong>“Cuatro” hardware specs:</strong> 35 kg, 4-wheel drive, 4-wheel steering, SwissRanger™ SR4000 ToF depth camera, rocker suspension with independent shock absorbers.</li>
+        </ul>
+
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio1.png" alt="Cuatro rover hardware and problem formulation" loading="lazy">
+            <figcaption>Problem overview and the JAXA “Cuatro” testbed rover platform.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio2.png" alt="Proposed mapping and fuzzy control pipeline" loading="lazy">
+            <figcaption>System pipeline from ToF camera input to global map update and motion control.</figcaption>
+          </figure>
+        </div>
+
+        <h2>Terrain Mapping &amp; Fuzzy Controller</h2>
+        <p>
+          Using the rover’s pose (roll, pitch, yaw, and global x–y coordinates), each short-range depth patch is transformed and fused into a global map with weighted blending between prior and incoming observations—capturing continuous terrain roughness rather than binary obstacle masks.
+        </p>
+        <p>
+          The fuzzy controller combines an <strong>obstacle membership function</strong> (computed from distance to untraversable terrain) with a triangular <strong>goal membership function</strong> (peaking toward the active sub-goal) to output desired speed and heading commands.
+        </p>
+
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio3.png" alt="Pose-compensated map patch alignment" loading="lazy">
+            <figcaption>Transforming and blending local depth patches into the global terrain map.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio4.png" alt="Fuzzy membership functions for obstacle and goal" loading="lazy">
+            <figcaption>Fuzzy membership derivation for speed scaling and heading selection.</figcaption>
+          </figure>
+        </div>
+
+        <h2>Experimental Trials on “Cuatro”</h2>
+
+        <h3>Test 1 — Sub-goal tracking &amp; obstacle avoidance</h3>
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio_t1.png" alt="Test 1 trajectory and map" loading="lazy">
+            <figcaption>Test 1 setup and resulting path.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio_ps1.jpg" alt="Test 1 physical rover run" loading="lazy">
+            <figcaption>Physical trial run at the ISAS rover testbed.</figcaption>
+          </figure>
+        </div>
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/ChR6Njm8jqg" title="Cuatro Rover Test 1" allowfullscreen loading="lazy"></iframe>
+        </div>
+
+        <h3>Test 2 — Navigating occluded terrain</h3>
+        <div class="figure-grid cols-2">
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio_t2.png" alt="Test 2 occluded terrain map" loading="lazy">
+            <figcaption>Test 2 scenario handling previously occluded terrain.</figcaption>
+          </figure>
+          <figure class="project-figure">
+            <img src="../img/portfolio_data/keio_ps2.jpg" alt="Test 2 physical rover run" loading="lazy">
+            <figcaption>Physical validation over uneven occluded obstacles.</figcaption>
+          </figure>
+        </div>
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/S2OBJ54oqQ8" title="Cuatro Rover Test 2" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>

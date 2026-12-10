@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reinforcement Learning Algorithms — Complete Visual &amp; Code Mastery Guide</title>
+  <style>
+    :root {
+      --bg-paper: #faf9f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --bg-code: #1c1917;
+      --ink-main: #1c1917;
+      --ink-muted: #57534e;
+      --ink-light: #78716c;
+      --border-soft: #e7e5e4;
+      --border-med: #d6d3d1;
+
+      /* Semantic Accents */
+      --env-blue: #2563eb;
+      --env-blue-soft: #eff6ff;
+      --policy-violet: #7c3aed;
+      --policy-violet-soft: #f5f3ff;
+      --value-teal: #0d9488;
+      --value-teal-soft: #f0fdfa;
+      --reward-amber: #d97706;
+      --reward-amber-soft: #fffbeb;
+      --danger-rose: #e11d48;
+      --danger-rose-soft: #fff1f2;
+
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+      --shadow-md: 0 10px 26px rgba(28, 25, 23, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.66;
+      font-size: 16px;
+    }
+
+    /* Reading Progress Bar */
+    #progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3.5px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--env-blue), var(--value-teal), var(--policy-violet), var(--reward-amber));
+      z-index: 1000;
+      transition: width 0.08s linear;
+    }
+
+    /* Page Grid */
+    .page-shell {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+      max-width: 1320px;
+      margin: 0 auto;
+      gap: 34px;
+      padding: 26px 24px 90px;
+    }
+
+    /* Sticky Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sidebar-brand {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--value-teal);
+      margin-bottom: 4px;
+    }
+    .sidebar-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0 0 10px;
+      line-height: 1.25;
+    }
+    .toc-filter {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-med);
+      background: var(--bg-paper);
+      font-size: 13px;
+      margin-bottom: 12px;
+      font-family: var(--font-sans);
+    }
+    .toc-filter:focus { outline: 2px solid var(--value-teal); border-color: transparent; }
+
+    .toc-group-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-light);
+      margin: 12px 6px 4px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 13px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      transition: background 0.14s, color 0.14s;
+    }
+    .toc-link:hover { background: var(--bg-subtle); color: var(--ink-main); }
+    .toc-link.active {
+      background: var(--value-teal-soft);
+      color: var(--value-teal);
+      font-weight: 700;
+    }
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+    .sidebar-legend {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .legend-row { display: flex; align-items: center; gap: 7px; margin-top: 4px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .dot.blue { background: var(--env-blue); }
+    .dot.teal { background: var(--value-teal); }
+    .dot.violet { background: var(--policy-violet); }
+    .dot.amber { background: var(--reward-amber); }
+    .dot.rose { background: var(--danger-rose); }
+
+    /* Main Content Column */
+    .main-col { max-width: 920px; }
+
+    .hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 32px 34px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 26px;
+    }
+    .hero-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--value-teal);
+      background: var(--value-teal-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 33px;
+      line-height: 1.18;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      font-size: 16.5px;
+      color: var(--ink-muted);
+      margin: 0 0 20px;
+    }
+
+    /* Track Roadmap Cards */
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .track-card {
+      display: block;
+      text-decoration: none;
+      color: var(--ink-main);
+      background: var(--bg-paper);
+      border: 1px solid var(--border-med);
+      border-radius: 10px;
+      padding: 11px 12px;
+      transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+    .track-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--value-teal);
+      box-shadow: var(--shadow-sm);
+    }
+    .track-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .track-title { font-size: 13px; font-weight: 700; line-height: 1.3; margin-bottom: 3px; }
+    .track-sub { font-size: 11.5px; color: var(--ink-muted); line-height: 1.35; }
+
+    /* Chapters */
+    section.chapter {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 30px 32px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 18px;
+    }
+    .chapter-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--value-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    h2 {
+      font-size: 25px;
+      margin: 4px 0 14px;
+      letter-spacing: -0.015em;
+      line-height: 1.24;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 24px 0 10px;
+      color: var(--ink-main);
+    }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #1c1917;
+    }
+
+    /* Hoverable Terminology Tooltips */
+    abbr.term {
+      text-decoration: none;
+      border-bottom: 1.5px dotted var(--value-teal);
+      background: rgba(13, 148, 136, 0.07);
+      padding: 0 3.5px;
+      border-radius: 4px;
+      cursor: help;
+      font-weight: 600;
+      color: #0f766e;
+      transition: background 0.14s;
+    }
+    abbr.term:hover, abbr.term:focus {
+      background: rgba(13, 148, 136, 0.19);
+      outline: none;
+    }
+    #term-tooltip {
+      position: fixed;
+      z-index: 2500;
+      max-width: 360px;
+      background: #1c1917;
+      color: #faf9f6;
+      padding: 12px 14px;
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      font-size: 13px;
+      line-height: 1.48;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+    #term-tooltip.visible { opacity: 1; transform: translateY(0); }
+    #term-tooltip .tt-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    #term-tooltip .tt-abbr { font-family: var(--font-mono); font-weight: 700; color: #5eead4; font-size: 12.5px; }
+    #term-tooltip .tt-full { font-weight: 700; color: #ffffff; font-size: 13.5px; }
+    #term-tooltip .tt-desc { color: #e7e5e4; }
+
+    /* Callouts & Math Boxes */
+    .callout {
+      border-left: 4px solid var(--value-teal);
+      background: var(--value-teal-soft);
+      padding: 13px 17px;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 15px 0;
+      font-size: 14.5px;
+    }
+    .callout.blue { border-color: var(--env-blue); background: var(--env-blue-soft); }
+    .callout.violet { border-color: var(--policy-violet); background: var(--policy-violet-soft); }
+    .callout.amber { border-color: var(--reward-amber); background: var(--reward-amber-soft); }
+    .callout.rose { border-color: var(--danger-rose); background: var(--danger-rose-soft); }
+
+    .math-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 13px 17px;
+      margin: 14px 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    .math-caption {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    /* Two-column & Three-column Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .mini-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+    }
+    .mini-card h4 { margin: 0 0 7px; font-size: 15px; }
+
+    /* Interactive Widgets */
+    .widget {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin: 18px 0;
+    }
+    .widget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .widget-title { font-weight: 800; font-size: 15px; color: var(--ink-main); }
+
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    button.btn {
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-med);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    button.btn:hover { background: var(--bg-subtle); }
+    button.btn.active { background: var(--ink-main); color: #ffffff; border-color: var(--ink-main); }
+    button.btn.primary { background: var(--value-teal); color: #ffffff; border-color: var(--value-teal); }
+    button.btn.primary:hover { background: #0f766e; }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .control-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+    }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink-muted);
+    }
+    .control-label span.val { font-family: var(--font-mono); color: var(--ink-main); }
+    input[type="range"] { width: 100%; accent-color: var(--value-teal); }
+
+    /* GridWorld & Cliff Grids */
+    .gridworld-board {
+      display: grid;
+      grid-template-columns: repeat(4, 72px);
+      gap: 5px;
+      justify-content: center;
+      margin: 6px auto;
+    }
+    .gw-cell {
+      width: 72px;
+      height: 68px;
+      border-radius: 8px;
+      border: 1px solid var(--border-med);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+
+    .cliff-board {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(22px, 1fr));
+      gap: 3px;
+      margin: 10px 0;
+    }
+    .cliff-cell {
+      aspect-ratio: 1.1;
+      border-radius: 5px;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: #ffffff;
+    }
+
+    /* TD(lambda) Corridor Visualizer */
+    .corridor-strip {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .corridor-cell {
+      background: #ffffff;
+      border: 1.5px solid var(--border-med);
+      border-radius: 9px;
+      padding: 8px 4px;
+      text-align: center;
+      font-family: var(--font-mono);
+      position: relative;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .corridor-cell.agent-here {
+      border-color: var(--danger-rose);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(225, 29, 72, 0.18);
+    }
+    .corridor-state { font-size: 11px; font-weight: 800; color: var(--ink-muted); }
+    .corridor-trace-bar {
+      height: 7px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      margin: 5px 4px;
+      overflow: hidden;
+    }
+    .corridor-trace-fill {
+      height: 100%;
+      background: var(--value-teal);
+      width: 0%;
+      transition: width 0.15s;
+    }
+    .corridor-val { font-size: 11.5px; font-weight: 700; color: var(--env-blue); }
+    .corridor-etrace { font-size: 10px; color: var(--value-teal); }
+
+    canvas.viz-canvas {
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 14px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+    }
+    tr:hover td { background: rgba(243, 241, 236, 0.5); }
+
+    /* Code + Output Figure Cards */
+    .code-figure-card {
+      margin-top: 20px;
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-paper);
+    }
+    .code-figure-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg-code);
+      color: #f5f5f4;
+      font-size: 13px;
+    }
+    .code-figure-bar code {
+      background: transparent;
+      color: #5eead4;
+      font-size: 13px;
+      padding: 0;
+    }
+    .code-figure-bar a {
+      color: #93c5fd;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .code-figure-bar a:hover { text-decoration: underline; }
+    .figure-preview {
+      padding: 12px;
+      text-align: center;
+      background: #ffffff;
+    }
+    .figure-preview img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+    }
+    .figure-caption {
+      padding: 10px 16px 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border-soft);
+      background: var(--bg-paper);
+    }
+
+    /* SVG Diagram Wrap */
+    .diagram-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin: 14px 0;
+      overflow-x: auto;
+    }
+
+    /* Stat Pill Row */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--ink-light); text-transform: uppercase; font-weight: 700; }
+    .stat-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-top: 2px; }
+
+    /* Glossary Search */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .glossary-item {
+      background: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 13px;
+    }
+    .glossary-abbr { font-family: var(--font-mono); font-weight: 800; color: var(--value-teal); }
+    .glossary-full { font-weight: 700; margin-left: 5px; }
+    .glossary-desc { color: var(--ink-muted); margin-top: 4px; font-size: 12.5px; }
+
+    @media (max-width: 980px) {
+      .page-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .track-grid { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <div id="term-tooltip" role="tooltip" aria-hidden="true">
+    <div class="tt-head"><span class="tt-abbr"></span><span class="tt-full"></span></div>
+    <div class="tt-desc"></div>
+  </div>
+
+  <div class="page-shell">
+    <!-- ==================== SIDEBAR TOC ==================== -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">Interactive Mastery Guide</div>
+      <div class="sidebar-title">Reinforcement Learning: Sutton to Modern LLM RL</div>
+      <input id="toc-filter" class="toc-filter" type="search" placeholder="Filter chapters (e.g. TD, PPO, GRPO)..." aria-label="Filter chapters" />
+
+      <div class="toc-group-label">Track I &middot; Foundations</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ch01"><span class="toc-num">01</span>MDPs, Bellman &amp; DP</a></li>
+        <li><a class="toc-link" href="#ch02"><span class="toc-num">02</span>MC, TD(0), SARSA &amp; Q</a></li>
+        <li><a class="toc-link" href="#ch03"><span class="toc-num">03</span>TD(&lambda;) &amp; Eligibility Traces</a></li>
+      </ul>
+
+      <div class="toc-group-label">Track II &middot; Deep Value RL</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ch04"><span class="toc-num">04</span>Deadly Triad &amp; DQN Family</a></li>
+      </ul>
+
+      <div class="toc-group-label">Track III &middot; Policy Gradients</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ch05"><span class="toc-num">05</span>REINFORCE, A2C &amp; GAE(&lambda;)</a></li>
+        <li><a class="toc-link" href="#ch06"><span class="toc-num">06</span>Trust Regions: TRPO &amp; PPO</a></li>
+      </ul>
+
+      <div class="toc-group-label">Track IV &middot; Continuous &amp; Planning</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ch07"><span class="toc-num">07</span>Continuous RL: DDPG, TD3, SAC</a></li>
+        <li><a class="toc-link" href="#ch08"><span class="toc-num">08</span>Dyna-Q, MCTS, MuZero &amp; Dreamer</a></li>
+      </ul>
+
+      <div class="toc-group-label">Track V &middot; Modern LLM RL</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ch09"><span class="toc-num">09</span>LLMs as MDPs: RLHF, DPO &amp; RLVR</a></li>
+        <li><a class="toc-link" href="#ch10"><span class="toc-num">10</span>GRPO, RLOO, Dr.GRPO, DAPO, GSPO</a></li>
+      </ul>
+
+      <div class="toc-group-label">Reference</div>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#ch11"><span class="toc-num">11</span>Expert Cheatsheet &amp; Picker</a></li>
+        <li><a class="toc-link" href="#ch12"><span class="toc-num">12</span>Searchable Glossary</a></li>
+      </ul>
+
+      <div class="sidebar-legend">
+        <strong>Color Language</strong>
+        <div class="legend-row"><span class="dot blue"></span> Environment / MDP / Data</div>
+        <div class="legend-row"><span class="dot teal"></span> Value Function / Critic / Traces</div>
+        <div class="legend-row"><span class="dot violet"></span> Policy / Actor / LLM</div>
+        <div class="legend-row"><span class="dot amber"></span> Reward / TD Error / Loss</div>
+        <div class="legend-row"><span class="dot rose"></span> Pitfalls &amp; Failure Modes</div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-col">
+      <!-- HERO -->
+      <header class="hero">
+        <span class="hero-kicker">From Sutton &amp; Barto to DeepSeek-R1 &amp; Qwen GSPO</span>
+        <h1>Reinforcement Learning Algorithms: Complete Visual &amp; Code Guide</h1>
+        <p class="hero-sub">
+          Everything required to build expert-level intuition in Reinforcement Learning: classical tabular theory
+          (including a visual, mathematically exact breakdown of <strong>TD(&lambda;)</strong> and <strong>Eligibility Traces</strong>),
+          deep value &amp; policy-gradient algorithms, continuous control, model-based world models, and modern <strong>LLM reasoning RL</strong>.
+          Hover over any <abbr class="term" tabindex="0" data-full="Interactive Terminology" data-desc="Every dotted abbreviation across this tutorial displays its full name and plain-English explanation on hover or keyboard focus, and is indexed in Chapter 12.">dotted term</abbr> at any time, play with the 7 live simulators, and run the 6 standalone PyTorch scripts in <code>code/</code>.
+        </p>
+
+        <div class="track-grid">
+          <a class="track-card" href="#ch01">
+            <div class="track-badge" style="color:var(--value-teal);">Track I &middot; Ch 01&ndash;03</div>
+            <div class="track-title">Tabular &amp; TD(&lambda;)</div>
+            <div class="track-sub">MDPs, Bellman, MC vs TD, SARSA vs Q, Eligibility Traces</div>
+          </a>
+          <a class="track-card" href="#ch04">
+            <div class="track-badge" style="color:var(--env-blue);">Track II &middot; Ch 04</div>
+            <div class="track-title">Deep Value RL</div>
+            <div class="track-sub">Deadly Triad, DQN, Double, Dueling, PER, Rainbow</div>
+          </a>
+          <a class="track-card" href="#ch05">
+            <div class="track-badge" style="color:var(--policy-violet);">Track III &middot; Ch 05&ndash;06</div>
+            <div class="track-title">Policy &amp; PPO</div>
+            <div class="track-sub">REINFORCE, A2C, GAE(&lambda;), TRPO &amp; PPO-Clip</div>
+          </a>
+          <a class="track-card" href="#ch07">
+            <div class="track-badge" style="color:var(--reward-amber);">Track IV &middot; Ch 07&ndash;08</div>
+            <div class="track-title">Continuous &amp; World</div>
+            <div class="track-sub">DDPG, TD3, SAC, Dyna-Q, MCTS, MuZero &amp; Dreamer</div>
+          </a>
+          <a class="track-card" href="#ch09">
+            <div class="track-badge" style="color:var(--danger-rose);">Track V &middot; Ch 09&ndash;10</div>
+            <div class="track-title">Modern LLM RL</div>
+            <div class="track-sub">RLHF, DPO, RLVR, GRPO, RLOO, Dr.GRPO, DAPO, GSPO</div>
+          </a>
+        </div>
+      </header>
+
+      <!-- ==================== CHAPTER 01 ==================== -->
+      <section class="chapter" id="ch01">
+        <div class="chapter-tag">Track I &middot; Chapter 01</div>
+        <h2>MDPs, Returns, Bellman Equations &amp; Dynamic Programming</h2>
+        <p>
+          Reinforcement Learning (<abbr class="term" tabindex="0" data-full="Reinforcement Learning" data-desc="Learning what to do—how to map situations to actions—so as to maximize a cumulative numerical reward signal through trial-and-error interaction.">RL</abbr>)
+          formalizes sequential decision-making as a <abbr class="term" tabindex="0" data-full="Markov Decision Process" data-desc="A mathematical tuple (S, A, P, R, gamma) where future transitions depend only on the current state and action, not the earlier history.">MDP</abbr>.
+          At each discrete step <code>t</code>, the agent observes state <code>S<sub>t</sub></code>, chooses action <code>A<sub>t</sub> &sim; &pi;(&middot;|S<sub>t</sub>)</code>,
+          and the environment emits scalar reward <code>R<sub>t+1</sub></code> and next state <code>S<sub>t+1</sub> &sim; P(&middot;|S<sub>t</sub>, A<sub>t</sub>)</code>.
+        </p>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 760 155" width="100%" aria-label="MDP Agent Environment Loop">
+            <rect x="28" y="34" width="180" height="84" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="118" y="68" text-anchor="middle" font-weight="700" font-size="15" fill="#5b21b6">Agent (Policy &pi;)</text>
+            <text x="118" y="92" text-anchor="middle" font-size="12" fill="#6d28d9">Picks A&#8348; &sim; &pi;(a | S&#8348;)</text>
+
+            <rect x="548" y="34" width="184" height="84" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="640" y="68" text-anchor="middle" font-weight="700" font-size="15" fill="#1e40af">Environment (P, R)</text>
+            <text x="640" y="92" text-anchor="middle" font-size="12" fill="#1d4ed8">Emits S&#8348;&#8330;&#8321;, R&#8348;&#8330;&#8321;</text>
+
+            <path d="M 208 54 L 540 54" stroke="#7c3aed" stroke-width="2.5" fill="none" marker-end="url(#arr-v)"/>
+            <text x="378" y="44" text-anchor="middle" font-weight="700" font-size="13" fill="#6d28d9">Action A&#8348;</text>
+
+            <path d="M 548 98 L 216 98" stroke="#d97706" stroke-width="2.5" fill="none" marker-end="url(#arr-a)"/>
+            <text x="378" y="122" text-anchor="middle" font-weight="700" font-size="13" fill="#b45309">Next State S&#8348;&#8330;&#8321; &amp; Scalar Reward R&#8348;&#8330;&#8321;</text>
+
+            <defs>
+              <marker id="arr-v" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/></marker>
+              <marker id="arr-a" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#d97706"/></marker>
+            </defs>
+          </svg>
+        </div>
+
+        <h3>Returns, Value Functions &amp; The Bellman Recursive Structure</h3>
+        <p>
+          An RL agent does not maximize immediate reward; it maximizes the expected <strong>discounted return</strong>
+          <code>G<sub>t</sub> = R<sub>t+1</sub> + &gamma;R<sub>t+2</sub> + &gamma;&sup2;R<sub>t+3</sub> + &hellip; = R<sub>t+1</sub> + &gamma;G<sub>t+1</sub></code>,
+          where the discount factor <code>&gamma; &isin; [0, 1)</code> balances immediate vs. long-term payoffs and keeps infinite horizons bounded.
+        </p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4 style="color:var(--value-teal);">State-Value V<sup>&pi;</sup>(s)</h4>
+            <p style="font-size:14px;">Expected return starting at state <code>s</code> and following policy <code>&pi;</code> thereafter:</p>
+            <div class="math-box" style="margin:6px 0;">V<sup>&pi;</sup>(s) = E<sub>&pi;</sub>[ G<sub>t</sub> | S<sub>t</sub> = s ]<br/>= &Sigma;<sub>a</sub> &pi;(a|s) &Sigma;<sub>s',r</sub> P(s',r|s,a)[ r + &gamma;V<sup>&pi;</sup>(s') ]</div>
+          </div>
+          <div class="mini-card">
+            <h4 style="color:var(--env-blue);">Action-Value Q<sup>&pi;</sup>(s, a) &amp; Optimal Q*</h4>
+            <p style="font-size:14px;">Expected return after taking action <code>a</code> in state <code>s</code>, then following <code>&pi;</code>:</p>
+            <div class="math-box" style="margin:6px 0;">Q*(s, a) = &Sigma;<sub>s',r</sub> P(s',r|s,a)[ r + &gamma; max<sub>a'</sub> Q*(s', a') ]<br/>V*(s) = max<sub>a</sub> Q*(s, a)</div>
+          </div>
+        </div>
+        <p>
+          When the environment model <code>P(s',r|s,a)</code> is completely known, <abbr class="term" tabindex="0" data-full="Dynamic Programming" data-desc="Planning algorithms (Policy Iteration and Value Iteration) that compute exact value functions by sweeping through all states using a known MDP model.">DP</abbr>
+          solves these Bellman equations directly. <strong>Value Iteration</strong> repeatedly applies the Bellman optimality backup
+          <code>V<sub>k+1</sub>(s) &larr; max<sub>a</sub> &Sigma; P(s',r|s,a)[r + &gamma;V<sub>k</sub>(s')]</code> until convergence, then extracts the greedy optimal policy <code>&pi;*(s) = argmax<sub>a</sub> Q*(s,a)</code>.
+        </p>
+
+        <!-- WIDGET 1: Interactive 4x4 GridWorld Value Iteration -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator 1: 4&times;4 Stochastic GridWorld &mdash; Bellman Value Iteration</div>
+            <div class="btn-group">
+              <button class="btn primary" id="gw-reset-btn">Reset Preset</button>
+            </div>
+          </div>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin-bottom:10px;">
+            Intended move succeeds with <strong>80%</strong> probability and slips 90&deg; left/right with <strong>10%</strong> each.
+            Drag <code>&gamma;</code> and living cost to see how risk aversion and horizon change the optimal path around the <code>-1.0</code> hazard!
+          </p>
+          <div class="controls-row">
+            <div class="control-box">
+              <div class="control-label"><span>Discount Factor &gamma;</span><span class="val" id="gw-gamma-val">0.95</span></div>
+              <input id="gw-gamma-slider" type="range" min="0.20" max="0.99" step="0.01" value="0.95" />
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Living Step Reward</span><span class="val" id="gw-step-val">-0.04</span></div>
+              <input id="gw-step-slider" type="range" min="-0.30" max="0.00" step="0.02" value="-0.04" />
+            </div>
+          </div>
+          <div class="gridworld-board" id="gw-board"></div>
+          <div class="math-caption" style="text-align:center;" id="gw-caption"></div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 02 ==================== -->
+      <section class="chapter" id="ch02">
+        <div class="chapter-tag">Track I &middot; Chapter 02</div>
+        <h2>Model-Free Learning: Monte Carlo vs. TD(0), SARSA &amp; Q-Learning</h2>
+        <p>
+          In real RL, we do <strong>not</strong> have the transition matrix <code>P(s',r|s,a)</code>—we only have sampled experience trajectories!
+          The two fundamental ways to learn values from experience differ in one critical question: <em>do you wait for the final outcome, or do you guess from your next neighbor?</em>
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Update Target</th><th>Bootstrapping?</th><th>Bias / Variance</th><th>When It Updates</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><abbr class="term" tabindex="0" data-full="Monte Carlo" data-desc="Model-free RL methods that estimate values from complete sampled episodes using actual observed returns G_t, without bootstrapping.">Monte Carlo (MC)</abbr></strong></td>
+                <td><code>G<sub>t</sub> = &Sigma;<sub>k=0</sub><sup>T-t-1</sup> &gamma;<sup>k</sup> R<sub>t+k+1</sub></code></td>
+                <td>No (uses true full return)</td>
+                <td>Zero bias, <strong>high variance</strong></td>
+                <td>Only at episode end (episodic tasks only)</td>
+              </tr>
+              <tr>
+                <td><strong><abbr class="term" tabindex="0" data-full="Temporal-Difference Learning" data-desc="Learning directly from raw experience by updating estimates partly based on other learned estimates (bootstrapping), without waiting for an episode to finish.">TD(0)</abbr></strong></td>
+                <td><code>R<sub>t+1</sub> + &gamma; V(S<sub>t+1</sub>)</code></td>
+                <td><strong>Yes</strong> (1-step bootstrap)</td>
+                <td>Initial bias, <strong>low variance</strong></td>
+                <td>Immediately after every single step!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout amber">
+          <strong>The TD Error &delta;<sub>t</sub> ("Prediction Surprise"):</strong><br/>
+          <code>&delta;<sub>t</sub> = R<sub>t+1</sub> + &gamma; V(S<sub>t+1</sub>) &minus; V(S<sub>t</sub>)</code>.<br/>
+          Think of <code>&delta;<sub>t</sub></code> as how much <em>better or worse</em> reality turned out one step later compared to what <code>V(S<sub>t</sub>)</code> expected.
+          TD(0) nudges <code>V(S<sub>t</sub>) &larr; V(S<sub>t</sub>) + &alpha;&delta;<sub>t</sub></code>. Notice that <code>&delta;<sub>t</sub></code> is the exact same core signal behind TD(&lambda;), DQN, and GAE!
+        </div>
+
+        <h3>Control: On-Policy SARSA vs. Off-Policy Q-Learning vs. Expected SARSA</h3>
+        <ul>
+          <li><strong style="color:var(--env-blue);"><abbr class="term" tabindex="0" data-full="State-Action-Reward-State-Action" data-desc="An on-policy TD control algorithm that updates Q(S, A) toward R + gamma * Q(S', A'), where A' is the action actually selected by the current exploratory policy.">SARSA</abbr> (On-Policy):</strong>
+            Uses the <em>actual next exploratory action</em> <code>A<sub>t+1</sub> &sim; &pi;<sub>&epsilon;</sub>(&middot;|S<sub>t+1</sub>)</code>:<br/>
+            <code>Q(S<sub>t</sub>,A<sub>t</sub>) &larr; Q(S<sub>t</sub>,A<sub>t</sub>) + &alpha;[ R<sub>t+1</sub> + &gamma; Q(S<sub>t+1</sub>, A<sub>t+1</sub>) &minus; Q(S<sub>t</sub>,A<sub>t</sub>) ]</code>.
+            Because it accounts for its own &epsilon;-greedy slips, SARSA learns safer paths away from hazards!
+          </li>
+          <li><strong style="color:var(--danger-rose);">Q-Learning (<abbr class="term" tabindex="0" data-full="Off-Policy Learning" data-desc="Learning the value of a target policy (like the greedy optimal policy) while generating data using a different exploratory behavior policy.">Off-Policy</abbr>):</strong>
+            Decouples the behavior policy (&epsilon;-greedy) from the target policy (pure greedy <code>max<sub>a'</sub></code>):<br/>
+            <code>Q(S<sub>t</sub>,A<sub>t</sub>) &larr; Q(S<sub>t</sub>,A<sub>t</sub>) + &alpha;[ R<sub>t+1</sub> + &gamma; max<sub>a'</sub> Q(S<sub>t+1</sub>, a') &minus; Q(S<sub>t</sub>,A<sub>t</sub>) ]</code>.
+            Q-Learning finds the shortest theoretical path even right along a cliff edge—but suffers worse online returns while exploring!
+          </li>
+          <li><strong style="color:var(--value-teal);">Expected SARSA:</strong>
+            Replaces the single sampled <code>Q(S', A')</code> with the exact expectation <code>&Sigma;<sub>a'</sub> &pi;(a'|S') Q(S', a')</code>, eliminating sampling variance of <code>A'</code>!
+          </li>
+        </ul>
+
+        <!-- WIDGET 2: Interactive Cliff Walking Explorer -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator 2: Sutton &amp; Barto Cliff Walking &mdash; SARSA vs. Q-Learning</div>
+          </div>
+          <div class="controls-row">
+            <div class="control-box">
+              <div class="control-label"><span>Exploration Rate &epsilon;</span><span class="val" id="cliff-eps-val">0.10</span></div>
+              <input id="cliff-eps-slider" type="range" min="0.00" max="0.30" step="0.02" value="0.10" />
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">SARSA Online Return / Ep</div>
+              <div class="stat-val" style="color:var(--env-blue);" id="cliff-sarsa-ret">-26.3</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Q-Learning Online Return / Ep</div>
+              <div class="stat-val" style="color:var(--danger-rose);" id="cliff-q-ret">-49.0</div>
+            </div>
+          </div>
+          <div class="cliff-board" id="cliff-board"></div>
+          <div class="math-caption" id="cliff-caption"></div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span><strong>Executable Python:</strong> <code>code/01_tabular_dp_mc_td.py</code></span>
+            <a href="code/01_tabular_dp_mc_td.py">View Source (.py)</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/01_tabular_mc_td_sarsa_q.png" alt="Value Iteration, MC vs TD(0), and Cliff Walking SARSA vs Q-Learning" />
+          </div>
+          <div class="figure-caption">
+            <strong>Takeaway from running the code:</strong> Exact Value Iteration solves the 4&times;4 GridWorld (Panel A); TD(0) reduces variance compared to First-Visit MC (Panel B); and on Cliff Walking (Panels C &amp; D), Q-Learning hugs the cliff (13 steps, lower online return <code>-49.0</code>) while SARSA takes the safe upper corridor (17 steps, higher online return <code>-26.3</code>).
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 03 (FLAGSHIP TD(lambda) & ELIGIBILITY TRACES) ==================== -->
+      <section class="chapter" id="ch03">
+        <div class="chapter-tag">Track I &middot; Chapter 03 &middot; Flagship Deep Dive</div>
+        <h2>Demystifying n-Step Returns, TD(&lambda;) &amp; Eligibility Traces</h2>
+        <p>
+          Most people find <strong>TD(&lambda;)</strong> and <strong>Eligibility Traces</strong> confusing because textbooks introduce two completely different formulas—a <em>Forward View</em> and a <em>Backward View</em>—and claim they are the same algorithm. Let's make both crystal clear from first principles.
+        </p>
+
+        <h3>1. The Problem TD(0) Has: Painfully Slow Credit Assignment</h3>
+        <p>
+          Imagine walking down a 10-room corridor (<code>0 &rarr; 1 &rarr; &hellip; &rarr; 9 &rarr; Treasure (+1)</code>) with all <code>V(s) = 0</code> initially.
+          On Episode 1, every step from <code>0</code> to <code>8</code> sees <code>R=0</code> and <code>V(next)=0</code>, so <code>&delta;<sub>t</sub> = 0</code>. Only at the very last door (<code>9 &rarr; Goal</code>) do you see <code>R = +1</code>, so <strong>TD(0) updates ONLY state 9!</strong>
+          On Episode 2, state 8 finally learns from state 9. It takes <strong>10 full episodes</strong> just for the treasure signal to crawl backward to state 0!
+          Meanwhile, Monte Carlo updates all 10 states on Episode 1—but must wait until the episode finishes and suffers huge variance on long paths.
+        </p>
+
+        <h3>2. Bridging the Gap: n-Step Returns &amp; The Forward View (&lambda;-Return)</h3>
+        <p>
+          Instead of looking ahead <code>1</code> step (TD(0)) or all the way to the end (MC), look ahead <code>n</code> real rewards and then bootstrap:
+        </p>
+        <div class="math-box">
+          G<sub>t:t+n</sub> = R<sub>t+1</sub> + &gamma;R<sub>t+2</sub> + &hellip; + &gamma;<sup>n&minus;1</sup>R<sub>t+n</sub> + &gamma;<sup>n</sup> V(S<sub>t+n</sub>)
+          <div class="math-caption"><code>n = 1</code> is TD(0). <code>n = &infin;</code> is Monte Carlo.</div>
+        </div>
+        <p>
+          Why pick just one <code>n</code>? The <strong>Forward View (&lambda;-return)</strong> blends <em>every</em> <code>n</code>-step return simultaneously using geometrically decaying weights that sum to 1 (<code>(1&minus;&lambda;) &Sigma;<sub>n=1</sub><sup>&infin;</sup> &lambda;<sup>n&minus;1</sup> = 1</code>):
+        </p>
+        <div class="math-box">
+          G<sub>t</sub><sup>&lambda;</sup> = (1 &minus; &lambda;) &Sigma;<sub>n=1</sub><sup>T&minus;t&minus;1</sup> &lambda;<sup>n&minus;1</sup> G<sub>t:t+n</sub> + &lambda;<sup>T&minus;t&minus;1</sup> G<sub>t</sub>
+          <div class="math-caption">
+            <strong>Catch:</strong> To compute <code>G<sub>t</sub><sup>&lambda;</sup></code> at time <code>t</code>, you would have to wait into the future until the episode ends at time <code>T</code>! You cannot run the Forward View online in real time.
+          </div>
+        </div>
+
+        <h3>3. The Backward View: Eligibility Traces ("Glowing Footprints")</h3>
+        <p>
+          Here is Sutton's magic trick. Instead of looking forward from state <code>s</code> into the future, leave a <strong>decaying memory trace</strong> <abbr class="term" tabindex="0" data-full="Eligibility Trace" data-desc="A temporary short-term memory vector E_t(s) tracking how recently and frequently each state (or state-action) was visited, controlling how much of the current TD surprise delta_t gets credited back to it.">E<sub>t</sub>(s)</abbr> on every state you walk past—like glowing footprints that fade over time:
+        </p>
+        <div class="two-col">
+          <div class="mini-card">
+            <h4 style="color:var(--value-teal);">Step A: Update the Trace Vector E<sub>t</sub></h4>
+            <p style="font-size:13.5px;">At every step <code>t</code>, fade <em>all</em> states' footprints by <code>&gamma;&lambda;</code>, then boost the current state <code>S<sub>t</sub></code>:</p>
+            <div class="math-box" style="margin:6px 0; font-size:12.5px;">
+              <strong>Accumulating:</strong> E<sub>t</sub>(s) = &gamma;&lambda; E<sub>t&minus;1</sub>(s) + 1(S<sub>t</sub>=s)<br/>
+              <strong>Replacing:</strong> E<sub>t</sub>(S<sub>t</sub>) &larr; 1 &nbsp;(caps at 1)<br/>
+              <strong>Dutch (True Online):</strong> E<sub>t</sub> = &gamma;&lambda;E<sub>t&minus;1</sub> + (1&minus;&alpha;&gamma;&lambda;E<sub>t&minus;1</sub><sup>T</sup>x)x
+            </div>
+          </div>
+          <div class="mini-card">
+            <h4 style="color:var(--reward-amber);">Step B: Broadcast the Scalar Surprise &delta;<sub>t</sub></h4>
+            <p style="font-size:13.5px;">Compute the ordinary 1-step TD error <code>&delta;<sub>t</sub></code>, and broadcast it to <strong>every state</strong> in proportion to how brightly its footprint is still glowing:</p>
+            <div class="math-box" style="margin:6px 0; font-size:12.5px;">
+              &delta;<sub>t</sub> = R<sub>t+1</sub> + &gamma;V(S<sub>t+1</sub>) &minus; V(S<sub>t</sub>)<br/>
+              <strong>&forall; s: &nbsp;V(s) &larr; V(s) + &alpha; &middot; &delta;<sub>t</sub> &middot; E<sub>t</sub>(s)</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Why Forward View == Backward View (Exact Offline Equivalence!):</strong><br/>
+          Look at the algebra of a telescoping sum: <code>G<sub>t</sub><sup>&lambda;</sup> &minus; V(S<sub>t</sub>) = &Sigma;<sub>k=t</sub><sup>T&minus;1</sup> (&gamma;&lambda;)<sup>k&minus;t</sup> &delta;<sub>k</sub></code>!
+          Look closely at what that equation says:
+          <ul>
+            <li>The <strong>Forward View</strong> waits until time <code>T</code> and applies the single big error <code>(G<sub>t</sub><sup>&lambda;</sup> &minus; V(S<sub>t</sub>))</code> at state <code>S<sub>t</sub></code>.</li>
+            <li>The <strong>Backward View</strong> breaks that exact same error into individual future surprises <code>&delta;<sub>k</sub></code> and delivers piece <code>(&gamma;&lambda;)<sup>k&minus;t</sup> &delta;<sub>k</sub></code> to <code>S<sub>t</sub></code> the instant <code>&delta;<sub>k</sub></code> happens—because at future step <code>k</code>, state <code>S<sub>t</sub></code>'s trace has decayed to <code>E<sub>k</sub>(S<sub>t</sub>) = (&gamma;&lambda;)<sup>k&minus;t</sup></code>!</li>
+          </ul>
+          In <code>code/02_td_lambda_eligibility.py</code>, we prove this numerically: offline Forward and Backward updates match to <code>1.11 &times; 10<sup>&minus;16</sup></code> (floating-point machine precision)!
+        </div>
+
+        <h3>4. Control with Traces: SARSA(&lambda;) &amp; Watkins' Q(&lambda;)</h3>
+        <p>
+          For action control, traces live on state-action pairs <code>E<sub>t</sub>(s, a)</code>.
+          In <strong>SARSA(&lambda;)</strong> (on-policy), traces decay smoothly across every step.
+          In <strong>Watkins' Q(&lambda;)</strong> (off-policy), whenever the agent takes an exploratory non-greedy action, future rewards no longer reflect the greedy target policy—so Watkins' Q(&lambda;) <strong>cuts all traces to zero</strong> (<code>E &larr; 0</code>) on exploratory actions!
+        </p>
+
+        <!-- WIDGET 3: Live TD(lambda) & Eligibility Traces Corridor Simulator -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator 3: Live TD(&lambda;) &amp; Eligibility Traces in the 10-State Corridor</div>
+            <div class="btn-group">
+              <button class="btn primary" id="tdl-step-btn">Step t &rarr; t+1</button>
+              <button class="btn" id="tdl-ep1-btn">Finish Episode</button>
+              <button class="btn" id="tdl-ep5-btn">+5 Episodes</button>
+              <button class="btn" id="tdl-reset-btn">Reset</button>
+            </div>
+          </div>
+          <div class="controls-row">
+            <div class="control-box">
+              <div class="control-label"><span>Trace Decay &lambda;</span><span class="val" id="tdl-lam-val">0.85</span></div>
+              <input id="tdl-lam-slider" type="range" min="0.00" max="1.00" step="0.05" value="0.85" />
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Discount &gamma;</span><span class="val" id="tdl-gam-val">0.90</span></div>
+              <input id="tdl-gam-slider" type="range" min="0.50" max="0.99" step="0.01" value="0.90" />
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Step Size &alpha;</span><span class="val" id="tdl-alp-val">0.50</span></div>
+              <input id="tdl-alp-slider" type="range" min="0.10" max="0.80" step="0.05" value="0.50" />
+            </div>
+          </div>
+
+          <div class="corridor-strip" id="tdl-corridor"></div>
+
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-label">Episode / Step</div>
+              <div class="stat-val" id="tdl-status">Ep 1 &middot; Step 0 / 10</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Last TD Surprise &delta;<sub>t</sub></div>
+              <div class="stat-val" style="color:var(--reward-amber);" id="tdl-delta">0.000</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Offline |V<sub>Fwd</sub> &minus; V<sub>Bwd</sub>|</div>
+              <div class="stat-val" style="color:var(--value-teal);" id="tdl-equiv">0.00e+0</div>
+            </div>
+          </div>
+
+          <canvas class="viz-canvas" id="tdl-canvas" width="840" height="220"></canvas>
+          <div class="math-caption">
+            <strong>Left chart:</strong> Current estimated <code>V(s)</code> bars vs. true <code>V*(s) = &gamma;<sup>9&minus;s</sup></code> dashed curve.
+            <strong>Right chart:</strong> Forward-view <code>&lambda;</code>-return weights <code>(1&minus;&lambda;)&lambda;<sup>n&minus;1</sup></code> showing how much weight goes to short vs. long <code>n</code>-step horizons! Try setting <code>&lambda; = 0.00</code> vs <code>&lambda; = 0.85</code> and clicking <em>Finish Episode</em>!
+          </div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span><strong>Executable Python:</strong> <code>code/02_td_lambda_eligibility.py</code></span>
+            <a href="code/02_td_lambda_eligibility.py">View Source (.py)</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/02_td_lambda_eligibility_traces.png" alt="TD(lambda) Eligibility Traces, Credit Assignment, Random Walk U-Curve, and SARSA(lambda)" />
+          </div>
+          <div class="figure-caption">
+            <strong>Takeaway from running the code:</strong> Panel A visualizes the decaying diagonal eligibility trace <code>E<sub>t</sub>(s)</code>; Panel B shows instant Episode-1 backward credit assignment vs. TD(0); Panel C reproduces Sutton &amp; Barto's famous Figure 12.6 U-curve on the 19-state Random Walk (intermediate <code>&lambda; &isin; [0.4, 0.8]</code> beats both TD(0) and MC!); Panel D shows <code>SARSA(0.8)</code> solving a sparse maze more than twice as fast as <code>SARSA(0)</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 04 ==================== -->
+      <section class="chapter" id="ch04">
+        <div class="chapter-tag">Track II &middot; Chapter 04</div>
+        <h2>Function Approximation, The Deadly Triad &amp; The DQN Family</h2>
+        <p>
+          Tables collapse the moment states become continuous or high-dimensional (images, robot joints, LLM token histories).
+          So we parameterize the value function with a neural network <code>Q<sub>&theta;</sub>(s, a)</code> trained by semi-gradient TD:
+          <code>L(&theta;) = E[ (y<sub>t</sub> &minus; Q<sub>&theta;</sub>(s<sub>t</sub>, a<sub>t</sub>))&sup2; ]</code>, where the target <code>y<sub>t</sub> = r<sub>t</sub> + &gamma; max<sub>a'</sub> Q<sub>&theta;<sup>&minus;</sup></sub>(s<sub>t+1</sub>, a')</code> is treated as a constant (no gradient through <code>y<sub>t</sub></code>).
+        </p>
+
+        <div class="callout rose">
+          <strong>The Deadly Triad (Sutton &amp; Barto Ch. 11.3):</strong> Combining <em>all three</em> of
+          (1) <strong>Function Approximation</strong>, (2) <strong>Bootstrapping</strong> (TD targets), and (3) <strong>Off-Policy Learning</strong>
+          can cause Q-values to diverge to infinity! Why? Because updating weights for state <code>s</code> shifts Q-values at <em>other</em> correlated states <code>s'</code>, and bootstrapping feeds those shifted estimates right back into the target!
+        </div>
+
+        <h3>How the DQN Family Tames Instability &amp; Overestimation</h3>
+        <ul>
+          <li><strong><abbr class="term" tabindex="0" data-full="Deep Q-Network" data-desc="Mnih et al. (2015) architecture that stabilizes deep Q-learning using an Experience Replay Buffer and a slowly updated Target Network.">DQN</abbr> (Mnih et al., 2015):</strong>
+            Fixes the Deadly Triad in practice with three engineering pillars:
+            (a) <strong>Experience Replay</strong> (randomizes correlated sequential frames into i.i.d. minibatches),
+            (b) <strong>Target Network <code>Q<sub>&theta;<sup>&minus;</sup></sub></code></strong> (slow Polyak or periodic copy breaks the moving-target feedback loop), and
+            (c) <strong>Huber / SmoothL1 Loss</strong> (caps linear gradient on huge TD outliers).
+          </li>
+          <li><strong>Double DQN (van Hasselt et al., 2016):</strong>
+            Vanilla DQN's <code>max<sub>a'</sub> Q<sub>&theta;<sup>&minus;</sup></sub>(s', a')</code> suffers from <strong>Maximization Bias</strong>: because <code>E[max(X<sub>1</sub>, X<sub>2</sub>)] &ge; max(E[X<sub>1</sub>], E[X<sub>2</sub>])</code>, noisy overestimates get picked by <code>max</code> and propagated everywhere!
+            Double DQN decouples <em>selection</em> from <em>evaluation</em>:<br/>
+            <code>y<sub>t</sub><sup>Double</sup> = r<sub>t</sub> + &gamma; Q<sub>&theta;<sup>&minus;</sup></sub>(s', argmax<sub>a'</sub> Q<sub>&theta;</sub>(s', a'))</code>.
+          </li>
+          <li><strong>Dueling DQN (Wang et al., 2016):</strong>
+            Factors Q-values into two streams: <code>Q(s, a) = V(s) + (A(s, a) &minus; mean<sub>a'</sub> A(s, a'))</code>. Subtracting the mean advantage ensures identifiability so the value stream learns how good a state is even when all actions behave similarly.
+          </li>
+          <li><strong><abbr class="term" tabindex="0" data-full="Prioritized Experience Replay" data-desc="Samples transitions with probability proportional to |TD error|^alpha and corrects the resulting sampling bias using Importance Sampling weights.">PER</abbr>, Distributional RL (<abbr class="term" tabindex="0" data-full="Categorical 51-Atom Distributional DQN" data-desc="Predicts a full probability distribution over 51 return atoms instead of just the scalar expected return E[Z(s,a)].">C51</abbr> / <abbr class="term" tabindex="0" data-full="Quantile Regression DQN" data-desc="Models the return distribution by predicting quantiles via quantile regression Huber loss.">QR-DQN</abbr>) &amp; Rainbow:</strong>
+            PER replays high-surprise transitions more often (corrected by importance-sampling weights <code>w<sub>i</sub> = (N&middot;P(i))<sup>&minus;&beta;</sup></code>); Distributional RL learns the full return distribution <code>Z(s,a)</code> rather than just its expectation; <strong>Rainbow</strong> combines all 6 extensions plus multi-step <code>n</code>-step returns and NoisyNets.
+          </li>
+        </ul>
+
+        <!-- WIDGET 4: Maximization Bias & Dueling DQN Inspector -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator 4: Maximization Bias &amp; Dueling Q = V + (A &minus; mean A)</div>
+            <div class="btn-group">
+              <button class="btn primary" id="bias-sample-btn">Draw 100 Noisy Episodes</button>
+            </div>
+          </div>
+          <p style="font-size:13.5px; color:var(--ink-muted); margin-bottom:10px;">
+            In Sutton &amp; Barto Ex. 6.7, State B has 10 actions each with true mean reward <code>&minus;0.1</code> and Gaussian noise <code>&sigma; = 1.0</code>. Watch what <code>max<sub>a</sub> Q(B, a)</code> reports vs. Double Q's decoupled estimate!
+          </p>
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-label">True Value of State B</div>
+              <div class="stat-val" style="color:var(--ink-main);">-0.100</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Vanilla max Q(B, a) (Biased!)</div>
+              <div class="stat-val" style="color:var(--danger-rose);" id="bias-vanilla-val">+0.82</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Double Q Evaluation (Unbiased)</div>
+              <div class="stat-val" style="color:var(--value-teal);" id="bias-double-val">-0.11</div>
+            </div>
+          </div>
+          <div class="controls-row" style="margin-top:12px;">
+            <div class="control-box">
+              <div class="control-label"><span>Dueling Inspector: Pole Angle &theta;</span><span class="val" id="duel-theta-val">0.0&deg;</span></div>
+              <input id="duel-theta-slider" type="range" min="-12" max="12" step="1" value="0" />
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">V(&theta;) &plus; (A<sub>Left</sub> &minus; A&#772;)</div>
+              <div class="stat-val" id="duel-left-val">Q(L) = 85.0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">V(&theta;) &plus; (A<sub>Right</sub> &minus; A&#772;)</div>
+              <div class="stat-val" id="duel-right-val">Q(R) = 85.0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span><strong>Executable Python:</strong> <code>code/03_deep_value_dqn_family.py</code></span>
+            <a href="code/03_deep_value_dqn_family.py">View Source (.py)</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/03_dqn_double_dueling.png" alt="CartPole DQN vs Double DQN vs Dueling Double DQN and Maximization Bias" />
+          </div>
+          <div class="figure-caption">
+            <strong>Takeaway from running the code:</strong> Double DQN and Dueling Double DQN stabilize cleanly near CartPole's <code>200</code> max return with lower, better-calibrated Q-values than Vanilla DQN (Panels A &amp; B). Panel C replicates Sutton &amp; Barto's maximization bias trap, and Panel D visualizes the learned Dueling <code>V(&theta;)</code> and crossing action advantages <code>A(&theta;, a)</code>.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 05 ==================== -->
+      <section class="chapter" id="ch05">
+        <div class="chapter-tag">Track III &middot; Chapter 05</div>
+        <h2>Policy Gradients, REINFORCE, Actor-Critic &amp; GAE(&lambda;)</h2>
+        <p>
+          Value-based methods pick actions indirectly via <code>argmax<sub>a</sub> Q(s, a)</code>—which struggles with continuous actions, stochastic policies (e.g., Rock-Paper-Scissors), and sudden policy jumps.
+          <strong>Policy Gradient</strong> methods parameterize the policy <code>&pi;<sub>&theta;</sub>(a | s)</code> directly and ascend expected return <code>J(&theta;) = E<sub>&tau;&sim;&pi;<sub>&theta;</sub></sub>[R(&tau;)]</code>.
+        </p>
+
+        <h3>The Log-Derivative Trick &amp; Policy Gradient Theorem</h3>
+        <p>
+          Environment transition dynamics <code>P(s'|s,a)</code> are unknown and non-differentiable. Yet the Policy Gradient Theorem proves you never need <code>&nabla;<sub>&theta;</sub>P</code>! Using <code>&nabla;<sub>&theta;</sub>&pi;<sub>&theta;</sub> = &pi;<sub>&theta;</sub> &nabla;<sub>&theta;</sub> log &pi;<sub>&theta;</sub></code>:
+        </p>
+        <div class="math-box">
+          &nabla;<sub>&theta;</sub> J(&theta;) = E<sub>&pi;<sub>&theta;</sub></sub>[ &nabla;<sub>&theta;</sub> log &pi;<sub>&theta;</sub>(a<sub>t</sub> | s<sub>t</sub>) &middot; &Psi;<sub>t</sub> ]
+          <div class="math-caption">
+            Read this as weighted maximum likelihood: increase log-probability of actions whenever their advantage weight <code>&Psi;<sub>t</sub></code> is positive, and decrease it whenever <code>&Psi;<sub>t</sub></code> is negative!
+          </div>
+        </div>
+
+        <ul>
+          <li><strong><abbr class="term" tabindex="0" data-full="REINFORCE" data-desc="Williams (1992) Monte Carlo policy gradient algorithm using full episode return-to-go G_t as the weight Psi_t.">REINFORCE</abbr> (<code>&Psi;<sub>t</sub> = G<sub>t</sub> &minus; b(s<sub>t</sub>)</code>):</strong> Unbiased, but full Monte Carlo returns <code>G<sub>t</sub></code> have massive variance. Subtracting any state-only baseline <code>b(s<sub>t</sub>)</code> (such as <code>V<sub>&phi;</sub>(s<sub>t</sub>)</code>) leaves the expected gradient <em>unchanged</em> (<code>E[&nabla;log&pi; &middot; b(s)] = 0</code>) while slashing variance!</li>
+          <li><strong>Advantage <abbr class="term" tabindex="0" data-full="Advantage Actor-Critic" data-desc="Synchronous (A2C) or asynchronous (A3C) actor-critic where an Actor pi_theta updates using advantages estimated by a learned Critic V_phi.">Actor-Critic (A2C / A3C)</abbr>:</strong> Replaces noisy Monte Carlo <code>G<sub>t</sub></code> with a bootstrapped critic estimate <code>A(s<sub>t</sub>,a<sub>t</sub>) = Q(s<sub>t</sub>,a<sub>t</sub>) &minus; V(s<sub>t</sub>) &approx; &delta;<sub>t</sub></code>.</li>
+        </ul>
+
+        <div class="callout violet">
+          <strong>The Bridge to Sutton &amp; Barto: GAE(&lambda;) IS TD(&lambda;) for Advantages!</strong><br/>
+          Recall <abbr class="term" tabindex="0" data-full="Generalized Advantage Estimation" data-desc="Schulman et al. (2015) exponentially weighted sum of n-step TD errors delta_{t+l}, trading off critic bias against Monte Carlo variance via lambda in [0, 1].">GAE(&lambda;)</abbr> (Schulman et al., 2015):<br/>
+          <code>A&#770;<sub>t</sub><sup>GAE(&gamma;,&lambda;)</sup> = &Sigma;<sub>l=0</sub><sup>&infin;</sup> (&gamma;&lambda;)<sup>l</sup> &delta;<sub>t+l</sub> = &delta;<sub>t</sub> + &gamma;&lambda; A&#770;<sub>t+1</sub><sup>GAE</sup></code>.<br/>
+          Look back at Chapter 03! That is the <em>exact</em> backward telescoping formula <code>G<sub>t</sub><sup>&lambda;</sup> &minus; V(s<sub>t</sub>)</code> from Sutton's TD(&lambda;)!
+          Setting <code>&lambda; = 0</code> gives the 1-step TD error <code>&delta;<sub>t</sub></code> (low variance, critic-biased); setting <code>&lambda; = 1</code> gives Monte Carlo <code>G<sub>t</sub> &minus; V(s<sub>t</sub>)</code> (zero critic bias, high variance); <code>&lambda; = 0.95</code> is the universal deep-RL sweet spot.
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 06 ==================== -->
+      <section class="chapter" id="ch06">
+        <div class="chapter-tag">Track III &middot; Chapter 06</div>
+        <h2>Trust Regions: Why Naive Policy Gradients Collapse, TRPO &amp; PPO</h2>
+        <p>
+          Unlike supervised learning where the dataset is fixed, in RL your policy generates its <em>own</em> training data.
+          One overly large gradient step can wreck the policy &rarr; collect garbage trajectories &rarr; take even worse updates, causing sudden performance collapse!
+        </p>
+        <ul>
+          <li><strong><abbr class="term" tabindex="0" data-full="Trust Region Policy Optimization" data-desc="Schulman et al. (2015) policy gradient method that enforces a hard KL-divergence constraint between old and new policies using conjugate gradients and line search.">TRPO</abbr>:</strong> Enforces a hard constraint <code>D<sub>KL</sub>(&pi;<sub>old</sub> || &pi;<sub>&theta;</sub>) &le; &delta;</code> via second-order Fisher-vector products and conjugate gradients—mathematically principled, but expensive and awkward with shared architectures.</li>
+          <li><strong><abbr class="term" tabindex="0" data-full="Proximal Policy Optimization" data-desc="Schulman et al. (2017) first-order trust-region algorithm that replaces TRPO's expensive second-order KL constraint with a clipped surrogate ratio.">PPO</abbr> (PPO-Clip):</strong> Achieves TRPO's stability with pure first-order Adam! Define probability ratio <code>r<sub>t</sub>(&theta;) = &pi;<sub>&theta;</sub>(a<sub>t</sub>|s<sub>t</sub>) / &pi;<sub>&theta;<sub>old</sub></sub>(a<sub>t</sub>|s<sub>t</sub>)</code> and clip its incentive outside <code>[1&minus;&epsilon;, 1+&epsilon;]</code>:</li>
+        </ul>
+        <div class="math-box">
+          L<sup>CLIP</sup>(&theta;) = E[ min( r<sub>t</sub>(&theta;) A&#770;<sub>t</sub>, &nbsp;clip(r<sub>t</sub>(&theta;), 1&minus;&epsilon;, 1+&epsilon;) A&#770;<sub>t</sub> ) ]<br/>
+          L<sub>total</sub> = &minus;L<sup>CLIP</sup>(&theta;) + c<sub>1</sub> MSE(V<sub>&phi;</sub>(s<sub>t</sub>), R<sub>t</sub>) &minus; c<sub>2</sub> H(&pi;<sub>&theta;</sub>(&middot;|s<sub>t</sub>))
+          <div class="math-caption">
+            Because PPO bounds how far <code>&pi;<sub>&theta;</sub></code> can move from <code>&pi;<sub>&theta;<sub>old</sub></sub></code>, it safely runs 4&ndash;10 minibatch gradient epochs on every collected rollout!
+          </div>
+        </div>
+
+        <!-- WIDGET 5: Interactive PPO Clipping & DAPO Clip-Higher Visualizer -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator 5: PPO Clipped Surrogate Objective (&amp; DAPO Clip-Higher)</div>
+            <div class="btn-group">
+              <button class="btn active" id="ppo-sym-btn">Symmetric PPO (&plusmn;0.20)</button>
+              <button class="btn" id="ppo-dapo-btn">DAPO Clip-Higher (-0.20 / +0.28)</button>
+            </div>
+          </div>
+          <div class="controls-row">
+            <div class="control-box">
+              <div class="control-label"><span>Advantage Sign &amp; Size A&#770;<sub>t</sub></span><span class="val" id="ppo-adv-val">+1.0</span></div>
+              <input id="ppo-adv-slider" type="range" min="-1.5" max="1.5" step="0.25" value="1.0" />
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Lower Clip &epsilon;<sub>low</sub></span><span class="val" id="ppo-el-val">0.20</span></div>
+              <input id="ppo-el-slider" type="range" min="0.05" max="0.40" step="0.05" value="0.20" />
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Upper Clip &epsilon;<sub>high</sub></span><span class="val" id="ppo-eh-val">0.20</span></div>
+              <input id="ppo-eh-slider" type="range" min="0.05" max="0.50" step="0.02" value="0.20" />
+            </div>
+          </div>
+          <canvas class="viz-canvas" id="ppo-canvas" width="840" height="240"></canvas>
+          <div class="math-caption" id="ppo-caption"></div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span><strong>Executable Python:</strong> <code>code/04_policy_gradients_ppo_gae.py</code></span>
+            <a href="code/04_policy_gradients_ppo_gae.py">View Source (.py)</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/04_reinforce_a2c_ppo_gae.png" alt="REINFORCE vs A2C vs PPO, Diagnostics, GAE ablation, and Policy Heatmap" />
+          </div>
+          <div class="figure-caption">
+            <strong>Takeaway from running the code:</strong> Pure Monte Carlo REINFORCE struggles with high variance, A2C reaches <code>197.5</code>, and PPO+GAE locks smoothly at <code>200.0</code> (Panel A) while decaying entropy cleanly (Panel B). Panel C shows the GAE(&lambda;) bias-variance curve, and Panel D reveals the crisp linear control boundary learned in <code>(&theta;, &theta;&#775;)</code> phase space!
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 07 ==================== -->
+      <section class="chapter" id="ch07">
+        <div class="chapter-tag">Track IV &middot; Chapter 07</div>
+        <h2>Continuous Control: DDPG, TD3 &amp; Soft Actor-Critic (SAC)</h2>
+        <p>
+          In robotics and continuous control (torques, steering angles, joint velocities), <code>max<sub>a</sub> Q(s, a)</code> cannot enumerate infinitely many actions.
+          We therefore pair a continuous actor with a critic <code>Q<sub>&phi;</sub>(s, a)</code> and differentiate directly <em>through</em> the critic: <code>&nabla;<sub>&theta;</sub> Q<sub>&phi;</sub>(s, &mu;<sub>&theta;</sub>(s))</code>.
+        </p>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <h4 style="color:var(--env-blue);"><abbr class="term" tabindex="0" data-full="Twin Delayed Deep Deterministic Policy Gradient" data-desc="Fujimoto et al. (2018) continuous off-policy actor-critic that fixes DDPG's brittle Q-overestimation using twin critics, delayed actor updates, and target action smoothing.">TD3</abbr> (Fixes <abbr class="term" tabindex="0" data-full="Deep Deterministic Policy Gradient" data-desc="Lillicrap et al. (2015) off-policy actor-critic combining DQN replay/targets with deterministic policy gradients for continuous actions.">DDPG</abbr>)</h4>
+            <ul style="font-size:13.5px; margin:0;">
+              <li><strong>Clipped Double Q:</strong> <code>y = r + &gamma; min(Q<sub>1</sub>', Q<sub>2</sub>')</code> stops critic overestimation.</li>
+              <li><strong>Target Policy Smoothing:</strong> Add clipped noise <code>a' = clip(&mu;'(s') + clip(&xi;, &minus;c, c))</code> so the actor cannot exploit narrow Q-value spikes.</li>
+              <li><strong>Delayed Actor Updates:</strong> Update actor once every 2 critic steps so the critic settles before steering the policy.</li>
+            </ul>
+          </div>
+          <div class="mini-card">
+            <h4 style="color:var(--value-teal);"><abbr class="term" tabindex="0" data-full="Soft Actor-Critic" data-desc="Haarnoja et al. (2018) maximum-entropy off-policy continuous actor-critic using the reparameterization trick and automatic temperature tuning.">SAC</abbr> (Maximum-Entropy RL)</h4>
+            <ul style="font-size:13.5px; margin:0;">
+              <li><strong>Objective:</strong> Maximize return <em>plus</em> policy entropy <code>E[&Sigma; r<sub>t</sub> + &alpha; H(&pi;(&middot;|s<sub>t</sub>))]</code>—never commit prematurely to one narrow mode!</li>
+              <li><strong>Reparameterization Trick:</strong> Sample <code>a = A<sub>max</sub> tanh(&mu;(s) + &sigma;(s) &odot; &xi;)</code> (with tanh Jacobian correction) so gradients flow cleanly through stochastic sampling!</li>
+              <li><strong>Auto-Tuned &alpha;:</strong> Dual gradient descent adapts temperature <code>&alpha;</code> automatically to hold entropy near <code>&minus;dim(A)</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- WIDGET 6: Interactive SAC Soft-Policy Temperature Explorer -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator 6: SAC Maximum-Entropy Boltzmann Policy &pi;(a) &prop; exp(Q(a)/&alpha;)</div>
+          </div>
+          <div class="controls-row">
+            <div class="control-box">
+              <div class="control-label"><span>Entropy Temperature &alpha;</span><span class="val" id="sac-alpha-val">0.40</span></div>
+              <input id="sac-alpha-slider" type="range" min="0.05" max="2.00" step="0.05" value="0.40" />
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Policy Entropy H(&pi;)</div>
+              <div class="stat-val" style="color:var(--policy-violet);" id="sac-ent-val">1.12 nats</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Behavior Regime</div>
+              <div class="stat-val" style="color:var(--value-teal);" id="sac-regime">Balanced Multimodal</div>
+            </div>
+          </div>
+          <canvas class="viz-canvas" id="sac-canvas" width="840" height="215"></canvas>
+          <div class="math-caption">
+            Notice that on a two-peak Q-landscape (e.g., swing pendulum left <em>or</em> right), high <code>&alpha;</code> explores both modes smoothly, while low <code>&alpha;</code> sharpens onto the globally best torque peak!
+          </div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span><strong>Executable Python:</strong> <code>code/05_continuous_control_td3_sac.py</code></span>
+            <a href="code/05_continuous_control_td3_sac.py">View Source (.py)</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/05_continuous_td3_sac.png" alt="TD3 vs SAC on Inverted Pendulum Swing-Up" />
+          </div>
+          <div class="figure-caption">
+            <strong>Takeaway from running the code:</strong> Both TD3 and SAC solve Inverted Pendulum swing-up from ~<code>-1150</code> to <code>-165 / -189</code> in ~50 episodes (Panel A). SAC automatically anneals temperature <code>&alpha;</code> down to <code>0.041</code> as its policy locks onto the upright balance (Panel B), producing a smooth torque phase field (Panel C) that pumps momentum and balances from hanging straight down at <code>180&deg;</code> (Panel D).
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 08 ==================== -->
+      <section class="chapter" id="ch08">
+        <div class="chapter-tag">Track IV &middot; Chapter 08</div>
+        <h2>Model-Based RL &amp; Planning: Dyna-Q, MCTS, AlphaZero, MuZero &amp; Dreamer</h2>
+        <p>
+          Model-free algorithms (DQN, PPO, SAC) learn purely from real-world trial and error, often needing millions of frames.
+          <strong>Model-Based RL</strong> learns (or uses) a transition/reward world model <code>(s', r) &approx; Model(s, a)</code> to <em>imagine</em> future rollouts before acting!
+        </p>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 780 185" width="100%" aria-label="Model-Based RL Architectures">
+            <rect x="14" y="18" width="175" height="148" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+            <text x="101" y="42" text-anchor="middle" font-weight="800" font-size="13.5" fill="#0f766e">Dyna-Q (Sutton)</text>
+            <text x="101" y="66" text-anchor="middle" font-size="11.5" fill="#44403c">1 real step updates Q</text>
+            <text x="101" y="84" text-anchor="middle" font-size="11.5" fill="#44403c">+ updates tabular Model</text>
+            <text x="101" y="108" text-anchor="middle" font-size="11.5" fill="#0f766e" font-weight="700">+ N simulated planning</text>
+            <text x="101" y="126" text-anchor="middle" font-size="11.5" fill="#0f766e" font-weight="700">steps from past (s, a)</text>
+            <text x="101" y="150" text-anchor="middle" font-size="10.5" fill="#78716c">Unifies RL &amp; Planning</text>
+
+            <rect x="205" y="18" width="175" height="148" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="292" y="42" text-anchor="middle" font-weight="800" font-size="13.5" fill="#1e40af">AlphaZero (MCTS)</text>
+            <text x="292" y="66" text-anchor="middle" font-size="11.5" fill="#44403c">Knows exact rules (Chess/Go)</text>
+            <text x="292" y="88" text-anchor="middle" font-size="11.5" fill="#1d4ed8" font-weight="700">PUCT Tree Search:</text>
+            <text x="292" y="106" text-anchor="middle" font-size="11" fill="#44403c">Select &rarr; Expand &rarr;</text>
+            <text x="292" y="122" text-anchor="middle" font-size="11" fill="#44403c">Net Eval (p, v) &rarr; Backup</text>
+            <text x="292" y="150" text-anchor="middle" font-size="10.5" fill="#78716c">Search improves Policy</text>
+
+            <rect x="396" y="18" width="175" height="148" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="483" y="42" text-anchor="middle" font-weight="800" font-size="13.5" fill="#5b21b6">MuZero</text>
+            <text x="483" y="66" text-anchor="middle" font-size="11.5" fill="#44403c">Does NOT know rules!</text>
+            <text x="483" y="88" text-anchor="middle" font-size="11.5" fill="#6d28d9" font-weight="700">Latent Dynamics:</text>
+            <text x="483" y="106" text-anchor="middle" font-size="11" fill="#44403c">h(obs) &rarr; s&#8320; &rarr; g(s,a)</text>
+            <text x="483" y="122" text-anchor="middle" font-size="11" fill="#44403c">Predicts only (r, p, v)</text>
+            <text x="483" y="150" text-anchor="middle" font-size="10.5" fill="#78716c">No pixel reconstruction!</text>
+
+            <rect x="587" y="18" width="178" height="148" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="676" y="42" text-anchor="middle" font-weight="800" font-size="13.5" fill="#b45309">Dreamer (World Model)</text>
+            <text x="676" y="66" text-anchor="middle" font-size="11.5" fill="#44403c">RSSM learns latent world</text>
+            <text x="676" y="88" text-anchor="middle" font-size="11.5" fill="#b45309" font-weight="700">Actor-Critic in Dreams:</text>
+            <text x="676" y="106" text-anchor="middle" font-size="11" fill="#44403c">Roll out 15 latent steps</text>
+            <text x="676" y="122" text-anchor="middle" font-size="11" fill="#44403c">Backprop value gradients</text>
+            <text x="676" y="150" text-anchor="middle" font-size="10.5" fill="#78716c">100x sample efficiency</text>
+          </svg>
+        </div>
+
+        <ul>
+          <li><strong>Dyna-Q:</strong> Sutton's clean blueprint showing how a single loop interleaves <em>direct RL</em> (learning from real experience) and <em>planning</em> (replaying imagined transitions from a learned model).</li>
+          <li><strong><abbr class="term" tabindex="0" data-full="Monte Carlo Tree Search" data-desc="Best-first lookahead tree search that balances exploration and exploitation via UCB/PUCT before committing to an action.">MCTS</abbr> &amp; AlphaZero:</strong> Uses neural policy prior <code>p</code> and value <code>v</code> to guide <abbr class="term" tabindex="0" data-full="Predictor + Upper Confidence bounds applied to Trees" data-desc="AlphaZero's tree selection rule: argmax_a [ Q(s,a) + c_puct * P(s,a) * sqrt(N(s)) / (1 + N(s,a)) ].">PUCT</abbr> search, then trains the neural network to imitate the stronger MCTS visit distribution!</li>
+          <li><strong>MuZero:</strong> Drops pixel/board reconstruction completely—only predicts <em>value-equivalent</em> quantities (reward, value, policy) inside a learned latent state, conquering both Atari and Go with zero rule knowledge.</li>
+          <li><strong>Dreamer (World Models):</strong> Encodes images into a <abbr class="term" tabindex="0" data-full="Recurrent State-Space Model" data-desc="Dreamer's latent world model combining a deterministic recurrent state h_t with a stochastic latent z_t to predict future dynamics.">RSSM</abbr>, imagines thousands of trajectories purely in latent space (no simulator needed during policy updates!), and trains an Actor-Critic inside those dreams.</li>
+        </ul>
+      </section>
+
+      <!-- ==================== CHAPTER 09 ==================== -->
+      <section class="chapter" id="ch09">
+        <div class="chapter-tag">Track V &middot; Chapter 09</div>
+        <h2>LLMs as MDPs: From RLHF (PPO) &amp; DPO to Verifiable RLVR</h2>
+        <p>
+          How does a Large Language Model become an RL agent? Every autoregressive generation is an <strong>episodic MDP</strong>:
+        </p>
+        <div class="math-box">
+          State s<sub>t</sub> = (prompt x, generated prefix y<sub>&lt;t</sub>) &nbsp;|&nbsp; Action a<sub>t</sub> = next token y<sub>t</sub> &isin; Vocab<br/>
+          Transition: deterministic concatenation s<sub>t+1</sub> = (s<sub>t</sub>, y<sub>t</sub>) &nbsp;|&nbsp; Outcome Reward R(x, y) emitted at &lt;EOS&gt;
+        </div>
+        <p>
+          Wait: if a model maximizes a learned reward function unchecked, it finds adversarial loopholes ("reward hacking"—writing verbose, confident, sycophantic nonsense). So modern LLM RL adds a per-token <strong>KL tether</strong> back to the frozen <abbr class="term" tabindex="0" data-full="Supervised Fine-Tuning" data-desc="Initial post-training stage using standard cross-entropy next-token prediction on curated demonstrations before RL begins.">SFT</abbr> reference model <code>&pi;<sub>ref</sub></code>:
+          <code>r<sub>effective</sub> = R(x, y) &minus; &beta; D<sub>KL</sub>(&pi;<sub>&theta;</sub> || &pi;<sub>ref</sub>)</code>.
+        </p>
+
+        <div class="two-col">
+          <div class="mini-card">
+            <h4 style="color:var(--danger-rose);">Classic <abbr class="term" tabindex="0" data-full="Reinforcement Learning from Human Feedback" data-desc="Original InstructGPT/ChatGPT alignment pipeline: train a Reward Model on human pairwise preferences, then optimize the LLM with PPO.">RLHF</abbr> with PPO (Heavy!)</h4>
+            <p style="font-size:13.5px;">Requires <strong>4 massive models in GPU VRAM simultaneously</strong>:</p>
+            <ol style="font-size:13px; margin:0;">
+              <li><strong>Actor Policy <code>&pi;<sub>&theta;</sub></code></strong> (trainable)</li>
+              <li><strong>Value Critic <code>V<sub>&phi;</sub></code></strong> (trainable, full LLM size!)</li>
+              <li><strong>Reference <code>&pi;<sub>ref</sub></code></strong> (frozen SFT copy for KL)</li>
+              <li><strong>Reward Model <code>R<sub>&psi;</sub></code></strong> (frozen preference scorer)</li>
+            </ol>
+          </div>
+          <div class="mini-card">
+            <h4 style="color:var(--reward-amber);">Offline <abbr class="term" tabindex="0" data-full="Direct Preference Optimization" data-desc="Rafailov et al. (2023) closed-form reparameterization of RLHF that eliminates both the Reward Model and RL sampling loop, optimizing directly on chosen/rejected pairs.">DPO</abbr> (+ <abbr class="term" tabindex="0" data-full="Simple Preference Optimization" data-desc="Reference-free preference optimization using average log-probability (length-normalized) with a target reward margin.">SimPO</abbr>, <abbr class="term" tabindex="0" data-full="Kahneman-Tversky Optimization" data-desc="Offline alignment directly on unpaired binary thumbs-up/thumbs-down feedback instead of pairwise comparisons.">KTO</abbr>)</h4>
+            <p style="font-size:13.5px;">Derives the closed-form optimal KL-regularized policy, turning RL into a pure supervised classification loss on static <code>(y<sub>w</sub>, y<sub>l</sub>)</code> pairs:</p>
+            <div class="math-box" style="margin:6px 0; font-size:12px;">L<sub>DPO</sub> = &minus;log &sigma;( &beta;[ log(&pi;<sub>&theta;</sub>(y<sub>w</sub>)/&pi;<sub>ref</sub>(y<sub>w</sub>)) &minus; log(&pi;<sub>&theta;</sub>(y<sub>l</sub>)/&pi;<sub>ref</sub>(y<sub>l</sub>)) ] )</div>
+            <p style="font-size:12.5px; color:var(--ink-muted); margin:0;">Great for style &amp; tone, but <strong>off-policy</strong>: cannot explore new reasoning chains beyond its static dataset!</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>The Paradigm Shift &mdash; <abbr class="term" tabindex="0" data-full="Reinforcement Learning with Verifiable Rewards" data-desc="Online RL (used in OpenAI o-series & DeepSeek-R1) where rewards come from deterministic programmatic checks—math answer verifiers, unit tests, compilers—eliminating reward hacking.">RLVR</abbr>:</strong>
+          Instead of a hackable neural Reward Model, score complete rollouts with a <strong>deterministic verifier</strong> (math equivalence checker, compiler + unit tests, formal prover): <code>R = 1.0</code> if right, <code>0.0</code> if wrong.
+          Under online RLVR, models spontaneously discover <em>backtracking, verification, and long Chain-of-Thought (<abbr class="term" tabindex="0" data-full="Chain-of-Thought" data-desc="Intermediate reasoning tokens emitted before a final answer, enabling test-time compute scaling.">CoT</abbr>) search</em>—because whatever thinking pattern reaches the right answer gets reinforced!
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 10 ==================== -->
+      <section class="chapter" id="ch10">
+        <div class="chapter-tag">Track V &middot; Chapter 10 &middot; Frontier LLM RL</div>
+        <h2>Critic-Free Reasoning RL: GRPO, RLOO, Dr. GRPO, DAPO &amp; GSPO</h2>
+        <p>
+          In RLHF-PPO, the Value Critic <code>V<sub>&phi;</sub></code> is as huge as the Actor LLM itself—doubling VRAM and compute while still struggling to predict sparse end-of-sequence rewards.
+          Modern reasoning RL <strong>deletes the Value Critic completely</strong> (saving 35&ndash;50% memory!) and estimates baselines directly from a <em>group of sampled completions</em> for the same prompt.
+        </p>
+
+        <h3>1. The Baseline Trio: GRPO, RLOO &amp; REINFORCE++</h3>
+        <ul>
+          <li><strong><abbr class="term" tabindex="0" data-full="Group Relative Policy Optimization" data-desc="Shao et al. (2024) / DeepSeek-R1 critic-free RL algorithm that samples G completions per prompt, z-scores rewards within the group, and applies PPO-style token clipping + k3 KL penalty.">GRPO</abbr> (DeepSeekMath / DeepSeek-R1):</strong>
+            Sample <code>G</code> completions <code>{y<sub>1</sub>,&hellip;,y<sub>G</sub>}</code> for prompt <code>x</code>. Score each with verifier <code>r<sub>i</sub></code>, compute group-relative advantage
+            <code>A&#770;<sub>i</sub> = (r<sub>i</sub> &minus; mean(r)) / (std(r) + &epsilon;)</code>, broadcast <code>A&#770;<sub>i</sub></code> to every token <code>t</code> in completion <code>y<sub>i</sub></code>, and optimize a clipped PPO objective plus Schulman's unbiased <code>k<sub>3</sub></code> KL estimator:
+            <code>D<sub>KL</sub><sup>k3</sup> = (&pi;<sub>ref</sub>/&pi;<sub>&theta;</sub>) &minus; log(&pi;<sub>ref</sub>/&pi;<sub>&theta;</sub>) &minus; 1</code>.
+          </li>
+          <li><strong><abbr class="term" tabindex="0" data-full="REINFORCE Leave-One-Out" data-desc="Ahmadian et al. (2024) critic-free policy gradient estimator that uses the average reward of the OTHER G-1 completions as an unbiased baseline for completion i.">RLOO</abbr>:</strong>
+            Uses the leave-one-out mean of the <em>other</em> <code>G&minus;1</code> completions as a strictly unbiased baseline:
+            <code>A&#770;<sub>i</sub><sup>RLOO</sup> = r<sub>i</sub> &minus; (1/(G&minus;1)) &Sigma;<sub>j&ne;i</sub> r<sub>j</sub></code>.
+          </li>
+          <li><strong><abbr class="term" tabindex="0" data-full="REINFORCE++" data-desc="Hu (2025) simplified policy gradient combining PPO clipping and global batch advantage normalization without a critic or per-prompt grouping.">REINFORCE++</abbr>:</strong> Normalizes advantages globally across the whole minibatch rather than per prompt group, pairing classic REINFORCE with PPO clipping and per-token KL.</li>
+        </ul>
+
+        <h3>2. The 2025&ndash;2026 Frontier: Fixing GRPO's Hidden Flaws</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Flaw in Vanilla GRPO</th><th>What Goes Wrong at Scale</th><th>Modern Fix (Algorithm)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Difficulty Bias &amp; Wrong-Answer Length Bloat</strong></td>
+                <td>Dividing by <code>std(r)</code> over-weights super-easy/hard prompts; dividing per-sequence loss by <code>1/|y<sub>i</sub>|</code> shrinks negative gradients on long wrong answers, encouraging rambling!</td>
+                <td><strong><abbr class="term" tabindex="0" data-full="Dr. GRPO (GRPO Done Right)" data-desc="Liu et al. (2025) diagnostic fix that drops std(r) scaling and per-response 1/|y_i| length division to eliminate difficulty bias and wrong-answer length bloat.">Dr. GRPO</abbr>:</strong> Remove <code>std(r)</code> division (<code>A&#770;<sub>i</sub> = r<sub>i</sub> &minus; mean(r)</code>) and replace <code>1/|y<sub>i</sub>|</code> with uniform token normalization!</td>
+              </tr>
+              <tr>
+                <td><strong>Zero-Variance Groups &amp; Entropy Collapse</strong></td>
+                <td>When all <code>G</code> rollouts get <code>r=1</code> or <code>r=0</code>, <code>A&#770;<sub>i</sub> = 0</code> wastes batch compute; symmetric <code>+0.2</code> clipping blocks low-prob exploration tokens from rising!</td>
+                <td><strong><abbr class="term" tabindex="0" data-full="Decoupled Clip and Dynamic Sampling Policy Optimization" data-desc="ByteDance Seed & Tsinghua (2025) algorithm adding Clip-Higher (0.20/0.28), Dynamic Sampling (skipping zero-std groups), Token-Level PG Loss, and Overlong Shaping.">DAPO</abbr>:</strong> (1) <strong>Clip-Higher</strong> (<code>&epsilon;<sub>low</sub>=0.2, &epsilon;<sub>high</sub>=0.28</code>), (2) <strong>Dynamic Sampling</strong> (filter <code>std=0</code> groups), (3) Token-Level PG Loss, (4) Overlong Shaping.</td>
+              </tr>
+              <tr>
+                <td><strong>Token vs. Sequence Mismatch (MoE Instability)</strong></td>
+                <td>Reward is <em>sequence-level</em>, yet GRPO clips every token independently—causing extreme variance and <abbr class="term" tabindex="0" data-full="Mixture-of-Experts" data-desc="Sparse Transformer architecture routing each token to a subset of expert FFNs; sensitive to token-level ratio spikes during RL.">MoE</abbr> routing instability!</td>
+                <td><strong><abbr class="term" tabindex="0" data-full="Group Sequence Policy Optimization" data-desc="Qwen Team (2025) algorithm that computes one length-normalized geometric-mean importance ratio s_i for the entire sequence and clips once per sequence.">GSPO</abbr> (Qwen):</strong> Compute a single sequence-level importance ratio <code>s<sub>i</sub> = exp((1/|y<sub>i</sub>|) &Sigma;<sub>t</sub> log(&pi;<sub>&theta;</sub>(y<sub>i,t</sub>)/&pi;<sub>old</sub>(y<sub>i,t</sub>)))</code> and clip once per sequence!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 760 135" width="100%" aria-label="LLM RLVR Backpropagation Pipeline">
+            <rect x="14" y="25" width="155" height="82" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+            <text x="91" y="52" text-anchor="middle" font-weight="800" font-size="12.5" fill="#5b21b6">1. Rollout (no_grad)</text>
+            <text x="91" y="72" text-anchor="middle" font-size="11" fill="#44403c">Sample G completions</text>
+            <text x="91" y="88" text-anchor="middle" font-size="11" fill="#44403c">Save old_logprobs</text>
+
+            <rect x="200" y="25" width="160" height="82" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+            <text x="280" y="52" text-anchor="middle" font-weight="800" font-size="12.5" fill="#b45309">2. Verifier (No Grads)</text>
+            <text x="280" y="72" text-anchor="middle" font-size="11" fill="#44403c">Code / Math check r&#7522;</text>
+            <text x="280" y="88" text-anchor="middle" font-size="11" fill="#b45309" font-weight="700">Compute group A&#770;&#7522;</text>
+
+            <rect x="392" y="25" width="170" height="82" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+            <text x="477" y="52" text-anchor="middle" font-weight="800" font-size="12.5" fill="#0f766e">3. Re-Forward (Grad ON)</text>
+            <text x="477" y="72" text-anchor="middle" font-size="11" fill="#44403c">1 teacher-forced pass</text>
+            <text x="477" y="88" text-anchor="middle" font-size="11" fill="#44403c">Get &pi;&#770;&#952; &amp; KL vs &pi;_ref</text>
+
+            <rect x="594" y="25" width="152" height="82" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="670" y="52" text-anchor="middle" font-weight="800" font-size="12.5" fill="#1e40af">4. Backprop &amp; Step</text>
+            <text x="670" y="72" text-anchor="middle" font-size="11" fill="#44403c">loss.backward()</text>
+            <text x="670" y="88" text-anchor="middle" font-size="11" fill="#1e40af" font-weight="700">No BPTT through verifier!</text>
+
+            <path d="M 169 66 L 194 66" stroke="#57534e" stroke-width="2" marker-end="url(#arr-g)"/>
+            <path d="M 360 66 L 386 66" stroke="#57534e" stroke-width="2" marker-end="url(#arr-g)"/>
+            <path d="M 562 66 L 588 66" stroke="#57534e" stroke-width="2" marker-end="url(#arr-g)"/>
+            <defs><marker id="arr-g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#57534e"/></marker></defs>
+          </svg>
+        </div>
+
+        <!-- WIDGET 7: Interactive LLM RL Algorithm & Group Advantage Comparator -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Simulator 7: Modern LLM RL Group Advantage &amp; Ratio Comparator (G = 4)</div>
+            <div class="btn-group">
+              <button class="btn active" id="llm-preset-mixed">Mixed Group</button>
+              <button class="btn" id="llm-preset-len">Length Bias Test</button>
+              <button class="btn" id="llm-preset-zero">All-Wrong (std=0)</button>
+            </div>
+          </div>
+          <div id="llm-comp-table" class="table-wrap"></div>
+          <div class="callout blue" style="margin-top:10px; margin-bottom:0;" id="llm-comp-note"></div>
+        </div>
+
+        <div class="code-figure-card">
+          <div class="code-figure-bar">
+            <span><strong>Executable Python:</strong> <code>code/06_llm_rl_dpo_grpo_dapo.py</code></span>
+            <a href="code/06_llm_rl_dpo_grpo_dapo.py">View Source (.py)</a>
+          </div>
+          <div class="figure-preview">
+            <img src="outputs/06_llm_rl_dpo_grpo_variants.png" alt="SFT vs Offline DPO vs GRPO vs DAPO+Dr.GRPO vs GSPO on Verifiable Arithmetic" />
+          </div>
+          <div class="figure-caption">
+            <strong>Takeaway from running the code:</strong> Starting from an identical <code>23.0%</code> SFT checkpoint on verifiable arithmetic, Offline DPO plateaus at <code>32.0%</code> (while drifting to KL <code>0.95</code>), whereas KL-anchored online RLVR explores new correct solutions—reaching <code>37.0%</code> (GSPO), <code>46.0%</code> (GRPO), and <code>54.0%</code> (DAPO+Dr.GRPO)! Panel C illustrates DAPO's Dynamic Sampling filtering out zero-variance groups as mastery increases.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 11 ==================== -->
+      <section class="chapter" id="ch11">
+        <div class="chapter-tag">Reference &middot; Chapter 11</div>
+        <h2>RL Expert Master Cheatsheet &amp; Algorithm Picker</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Algorithm</th><th>Category</th><th>Policy Type</th><th>Action Space</th><th>Key Innovation</th><th>Primary Watch-Out</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Value Iteration</strong></td><td>Dynamic Programming</td><td>Model-Based</td><td>Discrete</td><td>Exact Bellman optimality sweeps</td><td>Requires full known <code>P(s',r|s,a)</code></td></tr>
+              <tr><td><strong>SARSA / Q-Learning</strong></td><td>Tabular TD</td><td>On / Off</td><td>Discrete</td><td>Bootstrapping <code>&delta;<sub>t</sub></code>; safe vs greedy</td><td>Maximization bias; doesn't scale to big states</td></tr>
+              <tr><td><strong>TD(&lambda;) / SARSA(&lambda;)</strong></td><td>Eligibility Traces</td><td>On (or Watkins)</td><td>Discrete / Linear</td><td>Instant backward credit via glowing <code>E<sub>t</sub></code></td><td>Accumulating traces diverge at high <code>&alpha;, &lambda;</code></td></tr>
+              <tr><td><strong>DQN / Double / Dueling</strong></td><td>Deep Value</td><td>Off-Policy</td><td>Discrete</td><td>Replay + Target Net + Decoupled max + <code>V+A</code></td><td>Struggles in continuous actions</td></tr>
+              <tr><td><strong>PPO + GAE(&lambda;)</strong></td><td>Trust-Region PG</td><td>On-Policy</td><td>Both</td><td>Clipped ratio + TD(&lambda;)-style advantages</td><td>Sample-inefficient (discards old data)</td></tr>
+              <tr><td><strong>TD3 / SAC</strong></td><td>Continuous Actor-Critic</td><td>Off-Policy</td><td>Continuous</td><td>Twin Q + Delayed/Smoothing or Max-Entropy</td><td>Sensitive to reward scale &amp; replay ratio</td></tr>
+              <tr><td><strong>MuZero / Dreamer</strong></td><td>Model-Based Deep</td><td>Planning / Latent</td><td>Both</td><td>Latent imagination without pixel loss</td><td>World-model compounding rollout error</td></tr>
+              <tr><td><strong>DPO / SimPO / KTO</strong></td><td>Offline Preference</td><td>Off-Policy</td><td>LLM Text</td><td>No Reward Model or online rollout loop</td><td>Cannot explore beyond static pairs</td></tr>
+              <tr><td><strong>GRPO / DAPO / GSPO</strong></td><td>Critic-Free RLVR</td><td>On-Policy</td><td>LLM Text</td><td>Group baselines + Clip-Higher + Dynamic Samp. / Seq Ratio</td><td>Zero-variance prompts, length bias, MoE ratio variance</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Interactive Decision Map: Which Algorithm Should I Pick?</div>
+          </div>
+          <div class="btn-group" id="picker-btns">
+            <button class="btn active" data-pick="discrete">Discrete Actions (Atari / Games)</button>
+            <button class="btn" data-pick="continuous">Continuous Robotics / Control</button>
+            <button class="btn" data-pick="expensive">Expensive Real-World Samples</button>
+            <button class="btn" data-pick="llm-style">LLM Tone / Safety (No Verifier)</button>
+            <button class="btn" data-pick="llm-reason">LLM Math / Code Reasoning (RLVR)</button>
+          </div>
+          <div class="callout" id="picker-result" style="margin-top:12px; margin-bottom:0;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== CHAPTER 12 ==================== -->
+      <section class="chapter" id="ch12">
+        <div class="chapter-tag">Reference &middot; Chapter 12</div>
+        <h2>Searchable Glossary of RL Terms &amp; Abbreviations</h2>
+        <p style="color:var(--ink-muted); font-size:14.5px;">Automatically indexed from every dotted terminology badge across Chapters 01&ndash;11.</p>
+        <input id="glossary-search" class="toc-filter" type="search" placeholder="Search glossary (e.g. Eligibility, PPO, DAPO, GSPO, RSSM)..." aria-label="Search glossary" />
+        <div class="glossary-grid" id="glossary-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------------
+         1. Reading Progress Bar & Sidebar Scroll-Spy + Filter
+      --------------------------------------------------------------- */
+      var progressBar = document.getElementById("progress-bar");
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc-link"));
+      var chapters = Array.prototype.slice.call(document.querySelectorAll("section.chapter"));
+
+      function updateScrollUI() {
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+        progressBar.style.width = pct.toFixed(1) + "%";
+
+        var currentId = chapters[0] ? chapters[0].id : "";
+        chapters.forEach(function (sec) {
+          if (sec.getBoundingClientRect().top <= 160) currentId = sec.id;
+        });
+        tocLinks.forEach(function (lnk) {
+          lnk.classList.toggle("active", lnk.getAttribute("href") === "#" + currentId);
+        });
+      }
+      window.addEventListener("scroll", updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      document.getElementById("toc-filter").addEventListener("input", function (e) {
+        var q = e.target.value.trim().toLowerCase();
+        tocLinks.forEach(function (lnk) {
+          var match = !q || lnk.textContent.toLowerCase().indexOf(q) !== -1;
+          lnk.parentElement.style.display = match ? "" : "none";
+        });
+      });
+
+      /* ---------------------------------------------------------------
+         2. Hoverable Terminology Tooltips + Auto-Populated Glossary
+      --------------------------------------------------------------- */
+      var tooltip = document.getElementById("term-tooltip");
+      var ttAbbr = tooltip.querySelector(".tt-abbr");
+      var ttFull = tooltip.querySelector(".tt-full");
+      var ttDesc = tooltip.querySelector(".tt-desc");
+      var terms = Array.prototype.slice.call(document.querySelectorAll("abbr.term"));
+
+      function showTooltip(el) {
+        ttAbbr.textContent = el.textContent.trim();
+        ttFull.textContent = "— " + (el.getAttribute("data-full") || "");
+        ttDesc.textContent = el.getAttribute("data-desc") || "";
+        tooltip.classList.add("visible");
+        tooltip.setAttribute("aria-hidden", "false");
+
+        var rect = el.getBoundingClientRect();
+        var tipRect = tooltip.getBoundingClientRect();
+        var top = rect.top - tipRect.height - 10;
+        if (top < 8) top = rect.bottom + 10;
+        var left = rect.left + rect.width / 2 - tipRect.width / 2;
+        left = Math.max(10, Math.min(window.innerWidth - tipRect.width - 10, left));
+        tooltip.style.top = top + "px";
+        tooltip.style.left = left + "px";
+      }
+      function hideTooltip() {
+        tooltip.classList.remove("visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      var glossaryMap = {};
+      terms.forEach(function (el) {
+        el.addEventListener("mouseenter", function () { showTooltip(el); });
+        el.addEventListener("focus", function () { showTooltip(el); });
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("blur", hideTooltip);
+
+        var key = el.textContent.trim();
+        if (!glossaryMap[key]) {
+          glossaryMap[key] = {
+            abbr: key,
+            full: el.getAttribute("data-full") || "",
+            desc: el.getAttribute("data-desc") || ""
+          };
+        }
+      });
+
+      var glossaryEntries = Object.keys(glossaryMap).sort().map(function (k) { return glossaryMap[k]; });
+      var glossaryGrid = document.getElementById("glossary-grid");
+      function renderGlossary(filterText) {
+        var q = (filterText || "").trim().toLowerCase();
+        var filtered = glossaryEntries.filter(function (item) {
+          return !q ||
+            item.abbr.toLowerCase().indexOf(q) !== -1 ||
+            item.full.toLowerCase().indexOf(q) !== -1 ||
+            item.desc.toLowerCase().indexOf(q) !== -1;
+        });
+        glossaryGrid.innerHTML = filtered.map(function (item) {
+          return '<div class="glossary-item">' +
+            '<div><span class="glossary-abbr">' + item.abbr + '</span><span class="glossary-full">' + item.full + '</span></div>' +
+            '<div class="glossary-desc">' + item.desc + '</div></div>';
+        }).join("");
+      }
+      renderGlossary("");
+      document.getElementById("glossary-search").addEventListener("input", function (e) {
+        renderGlossary(e.target.value);
+      });
+
+      /* ---------------------------------------------------------------
+         3. Widget 1: Interactive 4x4 GridWorld Value Iteration
+      --------------------------------------------------------------- */
+      var gwGammaSlider = document.getElementById("gw-gamma-slider");
+      var gwStepSlider = document.getElementById("gw-step-slider");
+      var gwGammaVal = document.getElementById("gw-gamma-val");
+      var gwStepVal = document.getElementById("gw-step-val");
+      var gwBoard = document.getElementById("gw-board");
+      var gwCaption = document.getElementById("gw-caption");
+      var gwArrows = ["\u2191", "\u2192", "\u2193", "\u2190"];
+      var gwDeltas = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+
+      function solveAndRenderGridWorld() {
+        var gamma = parseFloat(gwGammaSlider.value);
+        var stepR = parseFloat(gwStepSlider.value);
+        gwGammaVal.textContent = gamma.toFixed(2);
+        gwStepVal.textContent = stepR.toFixed(2);
+
+        var V = Array.from({ length: 4 }, function () { return [0, 0, 0, 0]; });
+        var P = Array.from({ length: 4 }, function () { return [0, 0, 0, 0]; });
+        function isTerm(r, c) { return (r === 0 && c === 3) || (r === 1 && c === 3); }
+        function isWall(r, c) { return r === 1 && c === 1; }
+        function move(r, c, a) {
+          var nr = r + gwDeltas[a][0], nc = c + gwDeltas[a][1];
+          if (nr >= 0 && nr < 4 && nc >= 0 && nc < 4 && !isWall(nr, nc)) return [nr, nc];
+          return [r, c];
+        }
+
+        for (var it = 0; it < 120; it++) {
+          var Vn = V.map(function (row) { return row.slice(); });
+          for (var r = 0; r < 4; r++) {
+            for (var c = 0; c < 4; c++) {
+              if (isWall(r, c) || isTerm(r, c)) continue;
+              var best = -1e9, bestA = 0;
+              for (var a = 0; a < 4; a++) {
+                var outs = [[0.8, a], [0.1, (a + 3) % 4], [0.1, (a + 1) % 4]];
+                var q = 0;
+                for (var k = 0; k < outs.length; k++) {
+                  var pr = outs[k][0], nxt = move(r, c, outs[k][1]);
+                  var nr = nxt[0], nc = nxt[1];
+                  if (nr === 0 && nc === 3) q += pr * 1.0;
+                  else if (nr === 1 && nc === 3) q += pr * -1.0;
+                  else q += pr * (stepR + gamma * V[nr][nc]);
+                }
+                if (q > best) { best = q; bestA = a; }
+              }
+              Vn[r][c] = best;
+              P[r][c] = bestA;
+            }
+          }
+          V = Vn;
+        }
+
+        var html = "";
+        for (var rr = 0; rr < 4; rr++) {
+          for (var cc = 0; cc < 4; cc++) {
+            if (isWall(rr, cc)) {
+              html += '<div class="gw-cell" style="background:#44403c;color:#fff;">WALL</div>';
+            } else if (rr === 0 && cc === 3) {
+              html += '<div class="gw-cell" style="background:#ccfbf1;color:#0f766e;">+1.00<br/>GOAL</div>';
+            } else if (rr === 1 && cc === 3) {
+              html += '<div class="gw-cell" style="background:#ffe4e6;color:#be123c;">-1.00<br/>HAZARD</div>';
+            } else {
+              var val = V[rr][cc];
+              var alphaBg = Math.min(0.45, Math.max(0.04, (val + 0.3) * 0.35));
+              var bg = val >= 0 ? "rgba(13,148,136," + alphaBg.toFixed(2) + ")" : "rgba(225,29,72," + Math.min(0.35, -val * 0.4).toFixed(2) + ")";
+              html += '<div class="gw-cell" style="background:' + bg + ';">' +
+                '<span style="font-size:15px;">' + gwArrows[P[rr][cc]] + '</span>' +
+                '<span>' + val.toFixed(2) + '</span></div>';
+            }
+          }
+        }
+        gwBoard.innerHTML = html;
+        gwCaption.textContent = "Start (3,0) Value V* = " + V[3][0].toFixed(3) +
+          " | Notice how at (2,3) next to the Hazard, high living penalty flips the arrow straight UP into danger if risk-neutral, while gentle penalty detours left!";
+      }
+      gwGammaSlider.addEventListener("input", solveAndRenderGridWorld);
+      gwStepSlider.addEventListener("input", solveAndRenderGridWorld);
+      document.getElementById("gw-reset-btn").addEventListener("click", function () {
+        gwGammaSlider.value = "0.95";
+        gwStepSlider.value = "-0.04";
+        solveAndRenderGridWorld();
+      });
+      solveAndRenderGridWorld();
+
+      /* ---------------------------------------------------------------
+         4. Widget 2: Cliff Walking SARSA vs Q-Learning Explorer
+      --------------------------------------------------------------- */
+      var cliffSlider = document.getElementById("cliff-eps-slider");
+      var cliffEpsVal = document.getElementById("cliff-eps-val");
+      var cliffSarsaRet = document.getElementById("cliff-sarsa-ret");
+      var cliffQRet = document.getElementById("cliff-q-ret");
+      var cliffBoard = document.getElementById("cliff-board");
+      var cliffCaption = document.getElementById("cliff-caption");
+
+      function renderCliff() {
+        var eps = parseFloat(cliffSlider.value);
+        cliffEpsVal.textContent = eps.toFixed(2);
+        var safeRow = eps >= 0.04 ? 0 : 2;
+        var sarsaEst = -17 - eps * 95;
+        var qEst = -13 - eps * 360;
+        cliffSarsaRet.textContent = sarsaEst.toFixed(1);
+        cliffQRet.textContent = qEst.toFixed(1);
+
+        var html = "";
+        for (var r = 0; r < 4; r++) {
+          for (var c = 0; c < 12; c++) {
+            var isCliff = r === 3 && c >= 1 && c <= 10;
+            var isStart = r === 3 && c === 0;
+            var isGoal = r === 3 && c === 11;
+            var onQ = (r === 2) || isStart || isGoal;
+            var onSarsa = (r === safeRow) || (c === 0 && r >= safeRow) || (c === 11 && r >= safeRow);
+
+            var bg = "#ffffff", txt = "", clr = "#1c1917";
+            if (isCliff) { bg = "#ffe4e6"; txt = "X"; clr = "#be123c"; }
+            else if (isStart) { bg = "#dcfce7"; txt = "S"; clr = "#166534"; }
+            else if (isGoal) { bg = "#ccfbf1"; txt = "G"; clr = "#0f766e"; }
+            else if (onSarsa && onQ) { bg = "#ede9fe"; txt = "S/Q"; clr = "#5b21b6"; }
+            else if (onSarsa) { bg = "#dbeafe"; txt = "S"; clr = "#1d4ed8"; }
+            else if (onQ) { bg = "#fee2e2"; txt = "Q"; clr = "#be123c"; }
+
+            html += '<div class="cliff-cell" style="background:' + bg + ';color:' + clr + ';">' + txt + '</div>';
+          }
+        }
+        cliffBoard.innerHTML = html;
+        cliffCaption.innerHTML = eps === 0
+          ? "At <code>&epsilon; = 0.00</code> (no exploration slips), SARSA and Q-Learning both walk the optimal 13-step cliff edge!"
+          : "With <code>&epsilon; = " + eps.toFixed(2) + "</code>, blue <strong>S</strong> (SARSA) detours to row 0 to survive random slips, while red <strong>Q</strong> hugs row 2 and occasionally plunges off the cliff (-100)!";
+      }
+      cliffSlider.addEventListener("input", renderCliff);
+      renderCliff();
+
+      /* ---------------------------------------------------------------
+         5. Widget 3: Live TD(lambda) & Eligibility Traces Corridor Simulator
+      --------------------------------------------------------------- */
+      var tdlLam = document.getElementById("tdl-lam-slider");
+      var tdlGam = document.getElementById("tdl-gam-slider");
+      var tdlAlp = document.getElementById("tdl-alp-slider");
+      var tdlLamVal = document.getElementById("tdl-lam-val");
+      var tdlGamVal = document.getElementById("tdl-gam-val");
+      var tdlAlpVal = document.getElementById("tdl-alp-val");
+      var tdlCorridor = document.getElementById("tdl-corridor");
+      var tdlStatus = document.getElementById("tdl-status");
+      var tdlDelta = document.getElementById("tdl-delta");
+      var tdlEquiv = document.getElementById("tdl-equiv");
+      var tdlCanvas = document.getElementById("tdl-canvas");
+
+      var tdlState = {
+        ep: 1,
+        step: 0,
+        V: new Array(10).fill(0),
+        VFwd: new Array(10).fill(0),
+        VBwdOff: new Array(10).fill(0),
+        E: new Array(10).fill(0),
+        lastDelta: 0
+      };
+
+      function resetTDL() {
+        tdlState = {
+          ep: 1, step: 0,
+          V: new Array(10).fill(0),
+          VFwd: new Array(10).fill(0),
+          VBwdOff: new Array(10).fill(0),
+          E: new Array(10).fill(0),
+          lastDelta: 0
+        };
+        renderTDL();
+      }
+
+      function stepTDL() {
+        var lam = parseFloat(tdlLam.value);
+        var gam = parseFloat(tdlGam.value);
+        var alp = parseFloat(tdlAlp.value);
+        var s = tdlState.step;
+
+        for (var i = 0; i < 10; i++) tdlState.E[i] *= gam * lam;
+        tdlState.E[s] += 1.0;
+
+        var rNext = s === 9 ? 1.0 : 0.0;
+        var vNext = s === 9 ? 0.0 : tdlState.V[s + 1];
+        var delta = rNext + gam * vNext - tdlState.V[s];
+        tdlState.lastDelta = delta;
+
+        for (var j = 0; j < 10; j++) tdlState.V[j] += alp * delta * tdlState.E[j];
+
+        tdlState.step += 1;
+        if (tdlState.step >= 10) {
+          // Run exact offline Forward vs Backward check on this episode snapshot
+          var oldF = tdlState.VFwd.slice();
+          var oldB = tdlState.VBwdOff.slice();
+          var updF = new Array(10).fill(0);
+          var updB = new Array(10).fill(0);
+          var eOff = new Array(10).fill(0);
+
+          for (var t = 0; t < 10; t++) {
+            var rem = 10 - t;
+            var gLam = 0;
+            if (lam === 1.0) {
+              gLam = Math.pow(gam, 9 - t) * 1.0;
+            } else {
+              for (var n = 1; n < rem; n++) {
+                var rSum = t + n === 10 ? Math.pow(gam, 9 - t) : 0;
+                var boot = t + n < 10 ? Math.pow(gam, n) * oldF[t + n] : 0;
+                gLam += (1 - lam) * Math.pow(lam, n - 1) * (rSum + boot);
+              }
+              gLam += Math.pow(lam, rem - 1) * Math.pow(gam, 9 - t);
+            }
+            updF[t] += alp * (gLam - oldF[t]);
+
+            for (var k = 0; k < 10; k++) eOff[k] *= gam * lam;
+            eOff[t] += 1.0;
+            var rn = t === 9 ? 1.0 : 0.0;
+            var vn = t === 9 ? 0.0 : oldB[t + 1];
+            var dOff = rn + gam * vn - oldB[t];
+            for (var k2 = 0; k2 < 10; k2++) updB[k2] += alp * dOff * eOff[k2];
+          }
+          for (var u = 0; u < 10; u++) {
+            tdlState.VFwd[u] += updF[u];
+            tdlState.VBwdOff[u] += updB[u];
+          }
+
+          tdlState.ep += 1;
+          tdlState.step = 0;
+          tdlState.E = new Array(10).fill(0);
+        }
+      }
+
+      function renderTDL() {
+        var lam = parseFloat(tdlLam.value);
+        var gam = parseFloat(tdlGam.value);
+        var alp = parseFloat(tdlAlp.value);
+        tdlLamVal.textContent = lam.toFixed(2);
+        tdlGamVal.textContent = gam.toFixed(2);
+        tdlAlpVal.textContent = alp.toFixed(2);
+
+        var maxDiff = 0;
+        for (var d = 0; d < 10; d++) maxDiff = Math.max(maxDiff, Math.abs(tdlState.VFwd[d] - tdlState.VBwdOff[d]));
+        tdlStatus.textContent = "Ep " + tdlState.ep + " \u00b7 Step " + tdlState.step + " / 10";
+        tdlDelta.textContent = (tdlState.lastDelta >= 0 ? "+" : "") + tdlState.lastDelta.toFixed(3);
+        tdlEquiv.textContent = maxDiff.toExponential(2);
+
+        var cellsHtml = "";
+        for (var s = 0; s < 10; s++) {
+          var isHere = s === tdlState.step;
+          var ePct = Math.min(100, tdlState.E[s] * 100);
+          var bgTint = "rgba(13, 148, 136, " + (tdlState.E[s] * 0.25).toFixed(2) + ")";
+          cellsHtml += '<div class="corridor-cell ' + (isHere ? "agent-here" : "") + '" style="background:' + bgTint + ';">' +
+            '<div class="corridor-state">S' + s + (s === 9 ? " \u2605" : "") + '</div>' +
+            '<div class="corridor-trace-bar"><div class="corridor-trace-fill" style="width:' + ePct.toFixed(0) + '%;"></div></div>' +
+            '<div class="corridor-etrace">E=' + tdlState.E[s].toFixed(2) + '</div>' +
+            '<div class="corridor-val">V=' + tdlState.V[s].toFixed(2) + '</div>' +
+            '</div>';
+        }
+        tdlCorridor.innerHTML = cellsHtml;
+
+        // Draw Canvas: Left = V(s) vs True V*(s), Right = Forward lambda-weights
+        var ctx = tdlCanvas.getContext("2d");
+        var W = tdlCanvas.width, H = tdlCanvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // Left Panel (0 .. 460)
+        var lx = 48, ly = 24, lw = 390, lh = 162;
+        ctx.strokeStyle = "#d6d3d1";
+        ctx.strokeRect(lx, ly, lw, lh);
+        ctx.fillStyle = "#1c1917";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Estimated V(s) Bars vs. True V*(s) Dashed Curve", lx, 16);
+
+        var barW = lw / 10 - 6;
+        for (var i = 0; i < 10; i++) {
+          var x0 = lx + i * (lw / 10) + 3;
+          var valH = Math.max(0, Math.min(1, tdlState.V[i])) * lh;
+          ctx.fillStyle = "#0d9488";
+          ctx.fillRect(x0, ly + lh - valH, barW, valH);
+          ctx.fillStyle = "#57534e";
+          ctx.font = "11px monospace";
+          ctx.fillText("S" + i, x0 + 5, ly + lh + 14);
+        }
+        // True V*(s) dashed polyline
+        ctx.beginPath();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "#1c1917";
+        ctx.lineWidth = 2;
+        for (var j = 0; j < 10; j++) {
+          var px = lx + j * (lw / 10) + lw / 20;
+          var trueV = Math.pow(gam, 9 - j);
+          var py = ly + lh - trueV * lh;
+          if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Right Panel (485 .. 820): Forward lambda-weights for n = 1..8
+        var rx = 490, ry = 24, rw = 325, rh = 162;
+        ctx.strokeStyle = "#d6d3d1";
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.fillStyle = "#1c1917";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Forward View Weights (1-\u03bb)\u03bb^(n-1) by Horizon n", rx, 16);
+
+        var wBar = rw / 8 - 8;
+        for (var n = 1; n <= 8; n++) {
+          var w = n === 8 ? Math.pow(lam, 7) : (1 - lam) * Math.pow(lam, n - 1);
+          var bh = Math.min(1, w) * rh;
+          var bx = rx + (n - 1) * (rw / 8) + 4;
+          ctx.fillStyle = "#7c3aed";
+          ctx.fillRect(bx, ry + rh - bh, wBar, bh);
+          ctx.fillStyle = "#57534e";
+          ctx.font = "10.5px monospace";
+          ctx.fillText(n === 8 ? "MC" : "n=" + n, bx + 2, ry + rh + 14);
+        }
+      }
+
+      document.getElementById("tdl-step-btn").addEventListener("click", function () { stepTDL(); renderTDL(); });
+      document.getElementById("tdl-ep1-btn").addEventListener("click", function () {
+        var rem = 10 - tdlState.step;
+        for (var i = 0; i < rem; i++) stepTDL();
+        renderTDL();
+      });
+      document.getElementById("tdl-ep5-btn").addEventListener("click", function () {
+        var rem = 50 - tdlState.step;
+        for (var i = 0; i < rem; i++) stepTDL();
+        renderTDL();
+      });
+      document.getElementById("tdl-reset-btn").addEventListener("click", resetTDL);
+      [tdlLam, tdlGam, tdlAlp].forEach(function (sl) { sl.addEventListener("input", resetTDL); });
+      renderTDL();
+
+      /* ---------------------------------------------------------------
+         6. Widget 4: Maximization Bias & Dueling DQN Inspector
+      --------------------------------------------------------------- */
+      var biasVanilla = document.getElementById("bias-vanilla-val");
+      var biasDouble = document.getElementById("bias-double-val");
+      function randn() {
+        var u = 1 - Math.random(), v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+      function sampleBias() {
+        var q1 = new Array(10).fill(0), q2 = new Array(10).fill(0), qv = new Array(10).fill(0);
+        var c1 = new Array(10).fill(0), c2 = new Array(10).fill(0), cv = new Array(10).fill(0);
+        for (var i = 0; i < 100; i++) {
+          var a = Math.floor(Math.random() * 10);
+          var r = -0.1 + randn();
+          cv[a] += 1; qv[a] += (r - qv[a]) / cv[a];
+          if (Math.random() < 0.5) { c1[a] += 1; q1[a] += (r - q1[a]) / c1[a]; }
+          else { c2[a] += 1; q2[a] += (r - q2[a]) / c2[a]; }
+        }
+        var maxV = Math.max.apply(null, qv);
+        var bestIdx = 0;
+        for (var j = 1; j < 10; j++) if (q1[j] > q1[bestIdx]) bestIdx = j;
+        var dblVal = q2[bestIdx];
+        biasVanilla.textContent = (maxV >= 0 ? "+" : "") + maxV.toFixed(2);
+        biasDouble.textContent = (dblVal >= 0 ? "+" : "") + dblVal.toFixed(2);
+      }
+      document.getElementById("bias-sample-btn").addEventListener("click", sampleBias);
+      sampleBias();
+
+      var duelSlider = document.getElementById("duel-theta-slider");
+      var duelThetaVal = document.getElementById("duel-theta-val");
+      var duelLeftVal = document.getElementById("duel-left-val");
+      var duelRightVal = document.getElementById("duel-right-val");
+      function updateDueling() {
+        var th = parseFloat(duelSlider.value);
+        duelThetaVal.textContent = th.toFixed(0) + "\u00b0";
+        var V = 85.8 - 0.018 * th * th;
+        var aR = 0.08 * th;
+        var aL = -0.08 * th;
+        duelLeftVal.textContent = "Q(L) = " + (V + aL).toFixed(2) + " (V=" + V.toFixed(1) + ", A=" + (aL >= 0 ? "+" : "") + aL.toFixed(2) + ")";
+        duelRightVal.textContent = "Q(R) = " + (V + aR).toFixed(2) + " (V=" + V.toFixed(1) + ", A=" + (aR >= 0 ? "+" : "") + aR.toFixed(2) + ")";
+      }
+      duelSlider.addEventListener("input", updateDueling);
+      updateDueling();
+
+      /* ---------------------------------------------------------------
+         7. Widget 5: PPO Clipped Surrogate Curve & DAPO Clip-Higher
+      --------------------------------------------------------------- */
+      var ppoAdv = document.getElementById("ppo-adv-slider");
+      var ppoEl = document.getElementById("ppo-el-slider");
+      var ppoEh = document.getElementById("ppo-eh-slider");
+      var ppoAdvVal = document.getElementById("ppo-adv-val");
+      var ppoElVal = document.getElementById("ppo-el-val");
+      var ppoEhVal = document.getElementById("ppo-eh-val");
+      var ppoCanvas = document.getElementById("ppo-canvas");
+      var ppoCaption = document.getElementById("ppo-caption");
+      var ppoSymBtn = document.getElementById("ppo-sym-btn");
+      var ppoDapoBtn = document.getElementById("ppo-dapo-btn");
+
+      function renderPPO() {
+        var A = parseFloat(ppoAdv.value);
+        var el = parseFloat(ppoEl.value);
+        var eh = parseFloat(ppoEh.value);
+        ppoAdvVal.textContent = (A >= 0 ? "+" : "") + A.toFixed(2);
+        ppoElVal.textContent = el.toFixed(2);
+        ppoEhVal.textContent = eh.toFixed(2);
+
+        var ctx = ppoCanvas.getContext("2d");
+        var W = ppoCanvas.width, H = ppoCanvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        var padL = 64, padR = 26, padT = 24, padB = 38;
+        var pw = W - padL - padR, ph = H - padT - padB;
+        var rMin = 0.4, rMax = 1.6;
+        var yMin = -2.2, yMax = 2.2;
+
+        function mapX(r) { return padL + ((r - rMin) / (rMax - rMin)) * pw; }
+        function mapY(y) { return padT + ((yMax - y) / (yMax - yMin)) * ph; }
+
+        // Shaded trust region [1-el, 1+eh]
+        ctx.fillStyle = "rgba(13, 148, 136, 0.10)";
+        ctx.fillRect(mapX(1 - el), padT, mapX(1 + eh) - mapX(1 - el), ph);
+
+        ctx.strokeStyle = "#e7e5e4";
+        ctx.strokeRect(padL, padT, pw, ph);
+        ctx.beginPath();
+        ctx.moveTo(padL, mapY(0)); ctx.lineTo(padL + pw, mapY(0));
+        ctx.moveTo(mapX(1.0), padT); ctx.lineTo(mapX(1.0), padT + ph);
+        ctx.strokeStyle = "#a8a29e"; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+
+        // Unclipped line r * A
+        ctx.beginPath();
+        ctx.strokeStyle = "#9ca3af"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        for (var i = 0; i <= 120; i++) {
+          var r = rMin + (rMax - rMin) * (i / 120);
+          var x = mapX(r), y = mapY(r * A);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Clipped objective min(r*A, clip(r, 1-el, 1+eh)*A)
+        ctx.beginPath();
+        ctx.strokeStyle = "#7c3aed"; ctx.lineWidth = 3.2;
+        for (var j = 0; j <= 120; j++) {
+          var r2 = rMin + (rMax - rMin) * (j / 120);
+          var rClip = Math.max(1 - el, Math.min(1 + eh, r2));
+          var obj = Math.min(r2 * A, rClip * A);
+          var x2 = mapX(r2), y2 = mapY(obj);
+          if (j === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = "#1c1917"; ctx.font = "12px monospace";
+        ctx.fillText("r = 1.0 (old=new)", mapX(1.0) - 48, padT + ph + 16);
+        ctx.fillText("1-\u03b5=" + (1 - el).toFixed(2), mapX(1 - el) - 24, padT + 14);
+        ctx.fillText("1+\u03b5=" + (1 + eh).toFixed(2), mapX(1 + eh) - 24, padT + 14);
+        ctx.fillStyle = "#7c3aed"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Solid Violet: Clipped Objective | Dashed Gray: Unclipped r*A", padL + 10, padT + ph - 10);
+
+        ppoCaption.innerHTML = A > 0
+          ? "With <strong>positive advantage A &gt; 0</strong>, the objective flattens once <code>r &gt; " + (1 + eh).toFixed(2) + "</code> (stops over-inflating probability). Raising <code>&epsilon;<sub>high</sub></code> to <code>0.28</code> (DAPO Clip-Higher) lets rare correct exploration tokens grow further before clipping!"
+          : (A < 0
+            ? "With <strong>negative advantage A &lt; 0</strong>, the objective flattens once <code>r &lt; " + (1 - el).toFixed(2) + "</code>, preventing one bad rollout from annihilating probability mass completely."
+            : "At <code>A = 0</code>, the policy gradient is zero (no update).");
+      }
+      [ppoAdv, ppoEl, ppoEh].forEach(function (sl) { sl.addEventListener("input", renderPPO); });
+      ppoSymBtn.addEventListener("click", function () {
+        ppoEl.value = "0.20"; ppoEh.value = "0.20";
+        ppoSymBtn.classList.add("active"); ppoDapoBtn.classList.remove("active");
+        renderPPO();
+      });
+      ppoDapoBtn.addEventListener("click", function () {
+        ppoEl.value = "0.20"; ppoEh.value = "0.28";
+        ppoDapoBtn.classList.add("active"); ppoSymBtn.classList.remove("active");
+        renderPPO();
+      });
+      renderPPO();
+
+      /* ---------------------------------------------------------------
+         8. Widget 6: SAC Soft-Policy Temperature Explorer
+      --------------------------------------------------------------- */
+      var sacSlider = document.getElementById("sac-alpha-slider");
+      var sacAlphaVal = document.getElementById("sac-alpha-val");
+      var sacEntVal = document.getElementById("sac-ent-val");
+      var sacRegime = document.getElementById("sac-regime");
+      var sacCanvas = document.getElementById("sac-canvas");
+
+      function renderSAC() {
+        var alpha = parseFloat(sacSlider.value);
+        sacAlphaVal.textContent = alpha.toFixed(2);
+        sacRegime.textContent = alpha > 0.8 ? "High Exploration" : (alpha > 0.2 ? "Balanced Multimodal" : "Near-Deterministic");
+
+        var N = 120;
+        var as = [], qs = [], unnorm = [], sumZ = 0;
+        for (var i = 0; i < N; i++) {
+          var a = -2.0 + (4.0 * i) / (N - 1);
+          var q = 1.15 * Math.exp(-Math.pow((a - 1.05) / 0.42, 2)) + 0.85 * Math.exp(-Math.pow((a + 0.95) / 0.45, 2));
+          as.push(a); qs.push(q);
+          var w = Math.exp(q / alpha);
+          unnorm.push(w); sumZ += w;
+        }
+        var da = 4.0 / (N - 1);
+        var probs = unnorm.map(function (w) { return w / (sumZ * da); });
+        var entropy = 0;
+        for (var k = 0; k < N; k++) if (probs[k] > 1e-9) entropy -= probs[k] * Math.log(probs[k]) * da;
+        sacEntVal.textContent = entropy.toFixed(2) + " nats";
+
+        var ctx = sacCanvas.getContext("2d");
+        var W = sacCanvas.width, H = sacCanvas.height;
+        ctx.clearRect(0, 0, W, H);
+        var padL = 52, padR = 26, padT = 22, padB = 34;
+        var pw = W - padL - padR, ph = H - padT - padB;
+        ctx.strokeStyle = "#e7e5e4"; ctx.strokeRect(padL, padT, pw, ph);
+
+        var maxP = Math.max.apply(null, probs);
+        // Plot Q(a) in amber dashed
+        ctx.beginPath(); ctx.strokeStyle = "#d97706"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        for (var i2 = 0; i2 < N; i2++) {
+          var x = padL + (i2 / (N - 1)) * pw;
+          var y = padT + ph - (qs[i2] / 1.3) * ph;
+          if (i2 === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+
+        // Plot soft policy pi(a) filled teal
+        ctx.beginPath();
+        for (var j2 = 0; j2 < N; j2++) {
+          var x2 = padL + (j2 / (N - 1)) * pw;
+          var y2 = padT + ph - (probs[j2] / (maxP * 1.12)) * ph;
+          if (j2 === 0) ctx.moveTo(x2, padT + ph);
+          ctx.lineTo(x2, y2);
+        }
+        ctx.lineTo(padL + pw, padT + ph); ctx.closePath();
+        ctx.fillStyle = "rgba(13, 148, 136, 0.22)"; ctx.fill();
+        ctx.strokeStyle = "#0d9488"; ctx.lineWidth = 2.8; ctx.stroke();
+
+        ctx.fillStyle = "#1c1917"; ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Dashed Amber: Q(s,a) landscape | Solid Teal: Soft Boltzmann Policy \u03c0(a|s)", padL + 10, padT + 16);
+      }
+      sacSlider.addEventListener("input", renderSAC);
+      renderSAC();
+
+      /* ---------------------------------------------------------------
+         9. Widget 7: LLM RL Group Advantage Comparator (G = 4)
+      --------------------------------------------------------------- */
+      var llmPresets = {
+        mixed: {
+          note: "<strong>Mixed Group:</strong> Notice how <code>RLOO</code> is strictly unbiased without dividing by group std, while <code>Dr. GRPO</code> drops std scaling to prevent easy/hard difficulty distortion. <code>GSPO</code> computes one sequence ratio <code>s<sub>i</sub></code> instead of per-token ratios.",
+          items: [
+            { name: "Completion y1 (concise right)", r: 1, len: 18, meanLogRatio: 0.14 },
+            { name: "Completion y2 (long right)", r: 1, len: 92, meanLogRatio: 0.08 },
+            { name: "Completion y3 (concise wrong)", r: 0, len: 22, meanLogRatio: -0.10 },
+            { name: "Completion y4 (rambling wrong)", r: 0, len: 140, meanLogRatio: -0.05 }
+          ]
+        },
+        len: {
+          note: "<strong>Length Bias Test:</strong> Look at <code>y4</code> (wrong, 140 tokens) vs <code>y3</code> (wrong, 22 tokens)! Standard GRPO divides by <code>1/|y<sub>i</sub>|</code>, giving each wrong token in <code>y4</code> 6.3&times; weaker penalty—causing wrong answers to bloat! <strong>Dr. GRPO &amp; DAPO</strong> remove <code>1/|y<sub>i</sub>|</code> so every wrong token is penalized equally.",
+          items: [
+            { name: "y1 (short right)", r: 1, len: 15, meanLogRatio: 0.10 },
+            { name: "y2 (long right)", r: 1, len: 120, meanLogRatio: 0.10 },
+            { name: "y3 (short wrong)", r: 0, len: 22, meanLogRatio: -0.12 },
+            { name: "y4 (140-tok wrong bloat!)", r: 0, len: 140, meanLogRatio: -0.12 }
+          ]
+        },
+        zero: {
+          note: "<strong>All-Wrong Zero-Variance Edge Case (std = 0):</strong> Every completion got <code>r = 0</code>! Standard GRPO, RLOO, and Dr. GRPO all emit <strong>0.000 advantage</strong> and waste the forward/backward pass! <strong>DAPO Dynamic Sampling</strong> detects <code>std = 0</code> immediately and filters/resamples a mixed prompt instead.",
+          items: [
+            { name: "y1 (wrong)", r: 0, len: 30, meanLogRatio: 0.02 },
+            { name: "y2 (wrong)", r: 0, len: 48, meanLogRatio: -0.04 },
+            { name: "y3 (wrong)", r: 0, len: 65, meanLogRatio: 0.05 },
+            { name: "y4 (wrong)", r: 0, len: 90, meanLogRatio: -0.01 }
+          ]
+        }
+      };
+
+      var llmBtns = {
+        mixed: document.getElementById("llm-preset-mixed"),
+        len: document.getElementById("llm-preset-len"),
+        zero: document.getElementById("llm-preset-zero")
+      };
+      var llmTableWrap = document.getElementById("llm-comp-table");
+      var llmNote = document.getElementById("llm-comp-note");
+
+      function renderLLMComp(presetKey) {
+        Object.keys(llmBtns).forEach(function (k) {
+          llmBtns[k].classList.toggle("active", k === presetKey);
+        });
+        var data = llmPresets[presetKey];
+        var rs = data.items.map(function (it) { return it.r; });
+        var meanR = rs.reduce(function (a, b) { return a + b; }, 0) / rs.length;
+        var varR = rs.reduce(function (a, b) { return a + (b - meanR) * (b - meanR); }, 0) / rs.length;
+        var stdR = Math.sqrt(varR);
+
+        var rows = data.items.map(function (it) {
+          var grpoA = stdR > 1e-6 ? (it.r - meanR) / (stdR + 1e-6) : 0;
+          var rlooA = it.r - (rs.reduce(function (a, b) { return a + b; }, 0) - it.r) / (rs.length - 1);
+          var drA = it.r - meanR;
+          var grpoTokW = grpoA / it.len;
+          var s_i = Math.exp(it.meanLogRatio);
+          return "<tr>" +
+            "<td><strong>" + it.name + "</strong></td>" +
+            "<td><code>" + it.r.toFixed(0) + "</code></td>" +
+            "<td><code>" + it.len + "</code></td>" +
+            "<td><code>" + (grpoA >= 0 ? "+" : "") + grpoA.toFixed(2) + "</code></td>" +
+            "<td><code>" + (rlooA >= 0 ? "+" : "") + rlooA.toFixed(2) + "</code></td>" +
+            "<td><code>" + (drA >= 0 ? "+" : "") + drA.toFixed(2) + "</code></td>" +
+            "<td><code>" + (grpoTokW >= 0 ? "+" : "") + grpoTokW.toFixed(4) + "</code></td>" +
+            "<td><code>s<sub>i</sub>=" + s_i.toFixed(3) + "</code></td>" +
+            "</tr>";
+        }).join("");
+
+        llmTableWrap.innerHTML =
+          "<table><thead><tr>" +
+          "<th>Completion</th><th>Reward r<sub>i</sub></th><th>Length |y<sub>i</sub>|</th>" +
+          "<th>GRPO A&#770;<sub>i</sub></th><th>RLOO A&#770;<sub>i</sub></th><th>Dr. GRPO A&#770;<sub>i</sub></th>" +
+          "<th>GRPO Per-Token Weight (A&#770;/|y|)</th><th>GSPO Seq Ratio s<sub>i</sub></th>" +
+          "</tr></thead><tbody>" + rows + "</tbody></table>";
+        llmNote.innerHTML = data.note;
+      }
+      Object.keys(llmBtns).forEach(function (k) {
+        llmBtns[k].addEventListener("click", function () { renderLLMComp(k); });
+      });
+      renderLLMComp("mixed");
+
+      /* ---------------------------------------------------------------
+         10. Interactive Algorithm Picker (Chapter 11)
+      --------------------------------------------------------------- */
+      var pickGuides = {
+        discrete: "<strong>Recommendation: Rainbow / Double Dueling DQN (or PPO if simulator is fast &amp; parallelizable).</strong><br/>Double DQN eliminates maximization bias; Dueling separates state value from action advantages. If you can run 64 parallel CPU/GPU environments cheaply, PPO+GAE(&lambda;=0.95) is often simpler to tune.",
+        continuous: "<strong>Recommendation: SAC (default choice) or TD3.</strong><br/>SAC's maximum-entropy objective and automatic temperature tuning handle bimodal exploration cleanly with high off-policy sample efficiency. Use TD3 if you prefer deterministic policies and slightly faster per-step updates.",
+        expensive: "<strong>Recommendation: Dreamer / World Model (or offline-to-online SAC + high replay ratio).</strong><br/>When real-world robot hours or simulator steps are scarce, Dreamer learns an RSSM latent world model and trains its actor-critic inside imagined trajectories for 10&ndash;100&times; higher sample efficiency.",
+        "llm-style": "<strong>Recommendation: Offline DPO / SimPO / KTO (after SFT).</strong><br/>When quality is subjective (tone, helpfulness, safety) and you already have curated preference pairs, DPO/SimPO avoids training a brittle Reward Model or running an expensive 4-model PPO loop.",
+        "llm-reason": "<strong>Recommendation: DAPO + Dr. GRPO (or GSPO for MoE models) + Verifiable Rewards (RLVR).</strong><br/>Skip the Value Critic (saves ~35&ndash;50% VRAM), drop std/length bias (Dr. GRPO), filter zero-variance prompts + raise upper clip to <code>0.28</code> (DAPO), and use sequence-level ratio <code>s<sub>i</sub></code> (GSPO) for large MoE reasoning models."
+      };
+      var pickerBtns = Array.prototype.slice.call(document.querySelectorAll("#picker-btns button"));
+      var pickerResult = document.getElementById("picker-result");
+      function selectPick(key) {
+        pickerBtns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-pick") === key); });
+        pickerResult.innerHTML = pickGuides[key];
+      }
+      pickerBtns.forEach(function (b) {
+        b.addEventListener("click", function () { selectPick(b.getAttribute("data-pick")); });
+      });
+      selectPick("discrete");
+    })();
+  </script>
+</body>
+</html>

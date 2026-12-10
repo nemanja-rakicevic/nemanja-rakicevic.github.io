@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemanja Rakićević — AI Chasing Game</title>
+  <meta name="description" content="Multithreaded C potential-field agent navigation in an unknown binary maze with hostile pursuing agents.">
+  <meta name="author" content="Nemanja Rakićević">
+  <link rel="icon" href="../img/hal9000.ico">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="projects" data-base="..">
+  <div class="site-shell">
+    <aside class="sidebar" id="sidebar-mount"></aside>
+
+    <main class="main-content">
+      <a class="back-link" href="../projects.html">← Back to Projects</a>
+
+      <header class="section-header">
+        <div class="eyebrow">Game AI · C Multithreading</div>
+        <h1 class="page-title">AI Chasing Game Agent</h1>
+        <p class="page-intro">
+          Potential-field navigation and pursuit–evasion simulation implemented as a multithreaded C program.
+        </p>
+
+        <div class="meta-strip">
+          <span><strong>Institution:</strong> <a href="https://www.unige.it/" target="_blank" rel="noopener noreferrer">Università degli Studi di Genova</a></span>
+          <span><strong>Date:</strong> 2012</span>
+          <span><strong>Supervisor:</strong> Prof. Bartłomiej Kubica</span>
+        </div>
+      </header>
+
+      <article class="prose">
+        <p>
+          The goal of this project (developed with Claudio Giovanni, Marsano Matilde, and Vassallo Christian) was to build a multithreaded simulation in C where a mobile agent (“robber”) navigates an unknown binary maze toward target goals while evading two classes of hostile agents: “policemen” (moving pseudo-randomly) and “ninjas” (actively pursuing the robber).
+        </p>
+        <p>
+          My responsibility was designing and implementing the <strong>potential-field navigation algorithm</strong>: the evading agent experiences an attractive potential toward the target goal and repulsive potentials from maze walls and nearby adversaries, while the pursuing “ninja” agents use an inverse attractive field locked onto the evader’s state.
+        </p>
+
+        <figure class="project-figure">
+          <img src="../img/portfolio/p3_game.png" alt="AI Chasing Game potential-field simulation" loading="lazy">
+          <figcaption>Simulation view showing the maze, goal targets, and potential-field agent trajectories.</figcaption>
+        </figure>
+
+        <div class="video-embed">
+          <iframe src="https://www.youtube.com/embed/Zs_VY33J9Zw" title="AI Chasing Game Demo" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/site.js"></script>
+</body>
+</html>
