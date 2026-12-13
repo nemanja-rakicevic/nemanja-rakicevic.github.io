@@ -104,6 +104,60 @@
     showToast(legacyCopyText(text) ? successMsg : "Copy failed — select text manually");
   }
 
+  const SUN_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const MOON_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+  function getTheme() {
+    if (document.documentElement.getAttribute("data-theme") === "light") {
+      return "light";
+    }
+    try {
+      if (window.localStorage.getItem("theme") === "light") return "light";
+    } catch (_) {
+      // localStorage may be unavailable under strict privacy settings
+    }
+    return "dark";
+  }
+
+  function buildThemeToggleHtml() {
+    const isLight = getTheme() === "light";
+    const label = isLight ? "Switch to dark theme" : "Switch to light theme";
+    const icon = isLight ? MOON_SVG : SUN_SVG;
+    return `<button type="button" class="theme-toggle" data-theme-toggle aria-label="${label}" title="${label}" aria-pressed="${isLight}">${icon}</button>`;
+  }
+
+  function applyTheme(theme, persist) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    if (persist) {
+      try {
+        window.localStorage.setItem("theme", next);
+      } catch (_) {
+        // Ignore storage write errors cleanly
+      }
+    }
+    const isLight = next === "light";
+    const label = isLight ? "Switch to dark theme" : "Switch to light theme";
+    const icon = isLight ? MOON_SVG : SUN_SVG;
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("title", label);
+      btn.setAttribute("aria-pressed", String(isLight));
+      btn.innerHTML = icon;
+    });
+  }
+
+  function initThemeToggles() {
+    applyTheme(getTheme(), false);
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(getTheme() === "light" ? "dark" : "light", true);
+      });
+    });
+  }
+
   function renderSidebar() {
     const mount = document.getElementById("sidebar-mount");
     if (!mount) return;
@@ -126,7 +180,8 @@
       </div>
 
       <div class="sidebar-footer">
-        ${escapeHtml(data.profile.copyright)} · ${escapeHtml(data.profile.location)}
+        <span>${escapeHtml(data.profile.copyright)} · ${escapeHtml(data.profile.location)}</span>
+        ${buildThemeToggleHtml()}
       </div>
     `;
   }
@@ -366,9 +421,12 @@
     header.innerHTML = `
       <div class="mobile-header-bar">
         ${brandHtml}
-        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
-          ${menuSvg}
-        </button>
+        <div class="mobile-header-actions">
+          ${buildThemeToggleHtml()}
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
+            ${menuSvg}
+          </button>
+        </div>
       </div>
       <div class="mobile-drawer" id="mobile-drawer" hidden>
         <nav class="mobile-drawer-nav" aria-label="Mobile navigation">
@@ -479,6 +537,7 @@
 
   renderSidebar();
   renderMobileChrome();
+  initThemeToggles();
   renderPublicationsPage();
   renderExperiencePage();
   renderProjectsPage();
