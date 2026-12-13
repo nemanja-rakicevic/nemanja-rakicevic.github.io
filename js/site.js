@@ -311,8 +311,105 @@
     }
   }
 
+  function renderMobileChrome() {
+    if (document.getElementById("mobile-header")) return;
+
+    const navHtml = data.nav
+      .map((item) => {
+        const isActive = item.id === activePage ? " active" : "";
+        const ariaCurrent = item.id === activePage ? ' aria-current="page"' : "";
+        return `<a class="mobile-nav-link${isActive}" href="${withBase(item.href)}"${ariaCurrent}>${item.label}</a>`;
+      })
+      .join("");
+
+    const socialsHtml = data.socials
+      .map((s) => {
+        const href = withBase(s.href);
+        const isExternal = href.startsWith("http");
+        const attrs = isExternal
+          ? ' target="_blank" rel="noopener noreferrer"'
+          : ' target="_blank" rel="noopener"';
+        return `<a class="icon-btn" href="${href}" title="${s.label}" aria-label="${s.label}"${attrs}>${s.icon}</a>`;
+      })
+      .join("");
+
+    const brandHtml =
+      activePage === "about"
+        ? `<a class="mobile-brand" href="${withBase("./index.html")}" aria-label="Home"><span class="mobile-brand-mono">NR</span></a>`
+        : `<a class="mobile-brand" href="${withBase("./index.html")}"><img class="mobile-brand-avatar" src="${withBase(data.profile.avatar)}" alt="${data.profile.name}"><span>${data.profile.name}</span></a>`;
+
+    const menuSvg =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+    const closeSvg =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+
+    const header = document.createElement("header");
+    header.className = "mobile-header";
+    header.id = "mobile-header";
+    header.innerHTML = `
+      <div class="mobile-header-bar">
+        ${brandHtml}
+        <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
+          ${menuSvg}
+        </button>
+      </div>
+      <div class="mobile-drawer" id="mobile-drawer" hidden>
+        <nav class="mobile-drawer-nav" aria-label="Mobile navigation">
+          ${navHtml}
+        </nav>
+        <div class="mobile-social-row" aria-label="External profiles and CV">
+          ${socialsHtml}
+        </div>
+      </div>
+    `;
+
+    document.body.insertBefore(header, document.body.firstChild);
+
+    const footer = document.createElement("footer");
+    footer.className = "mobile-footer";
+    footer.innerHTML = `
+      ${activePage !== "about" ? `<div class="mobile-social-row mobile-footer-socials" aria-label="External profiles and CV">${socialsHtml}</div>` : ""}
+      <div class="mobile-footer-copy">${data.profile.copyright} · ${data.profile.location}</div>
+    `;
+    const shell = document.querySelector(".site-shell");
+    if (shell && shell.parentNode) {
+      shell.parentNode.insertBefore(footer, shell.nextSibling);
+    } else {
+      document.body.appendChild(footer);
+    }
+
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    const drawer = document.getElementById("mobile-drawer");
+    if (!menuBtn || !drawer) return;
+
+    function setOpen(open) {
+      drawer.hidden = !open;
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+      menuBtn.innerHTML = open ? closeSvg : menuSvg;
+    }
+
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(drawer.hidden);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !drawer.hidden) {
+        setOpen(false);
+        menuBtn.focus();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!drawer.hidden && !header.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+  }
+
   function alignDividers() {
-    const socialRow = document.querySelector(".social-row");
+    const socialRow = document.querySelector(".sidebar .social-row");
     const interestsBlock = document.querySelector(".interests-block");
     const mainContent = document.querySelector(".main-content");
     if (!socialRow || !interestsBlock || !mainContent) return;
@@ -335,6 +432,7 @@
   }
 
   renderSidebar();
+  renderMobileChrome();
   renderPublicationsPage();
   renderExperiencePage();
   renderProjectsPage();
