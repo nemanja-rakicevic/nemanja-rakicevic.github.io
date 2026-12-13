@@ -1,7 +1,7 @@
 window.SITE_DATA = {
   profile: {
     name: "Nemanja Rakićević",
-    role: "Research Scientist · Google DeepMind",
+    role: "Staff Research Scientist · Google DeepMind",
     avatar: "./img/nemanja_profile.jpg",
     copyright: "© 2026 Nemanja Rakićević",
     location: "London, UK"

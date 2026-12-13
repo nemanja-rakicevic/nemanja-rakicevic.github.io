@@ -6,15 +6,24 @@
   <title>Nemanja Rakićević — Policy Gradient: A Step-by-Step Explanation</title>
   <meta name="description" content="Step-by-step derivation of REINFORCE policy gradients from objective function and log-derivative trick to exact NumPy implementations for Softmax and Gaussian policies.">
   <meta name="author" content="Nemanja Rakićević">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Nemanja Rakićević — Policy Gradient: A Step-by-Step Explanation">
+  <meta property="og:description" content="Step-by-step derivation of REINFORCE policy gradients from objective function and log-derivative trick to exact NumPy implementations for Softmax and Gaussian policies.">
+  <meta property="og:url" content="https://nemanja-rakicevic.github.io/html_files/blog_policy_gradient.html">
+  <meta property="og:image" content="https://nemanja-rakicevic.github.io/img/nemanja_profile.jpg">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://nemanja-rakicevic.github.io/html_files/blog_policy_gradient.html">
   <link rel="icon" href="../img/hal9000.ico">
   <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 </head>
 <body data-page="writing" data-base="..">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="site-shell">
     <aside class="sidebar" id="sidebar-mount"></aside>
 
-    <main class="main-content">
+    <main class="main-content" id="main-content">
+      <noscript><p class="noscript-banner">Enable JavaScript to view navigation and rendered mathematical equations.</p></noscript>
       <a class="back-link" href="../writing.html">← Back to Writing</a>
 
       <header class="section-header">
@@ -271,8 +280,20 @@ optimizer.step()                   # gradient descent on -J == ascent on J</code
 
   <script src="../js/data.js"></script>
   <script src="../js/site.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
-    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false});"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof renderMathInElement === "function" && typeof katex !== "undefined") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
 </body>
 </html>

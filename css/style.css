@@ -146,14 +146,6 @@ p {
   }
 }
 
-.site-name {
-  font-size: 1.4rem;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  color: var(--text);
-}
-
 /* Primary Menu */
 .side-nav {
   display: flex;
@@ -1272,4 +1264,32 @@ p {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Accessibility & No-JS Fallbacks */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 12px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--terra);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 16px;
+}
+
+.noscript-banner {
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.875rem;
 }

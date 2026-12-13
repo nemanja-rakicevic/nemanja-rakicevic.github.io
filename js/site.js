@@ -9,7 +9,7 @@
 
   function withBase(path) {
     if (!path) return path;
-    if (path.startsWith("http") || path.startsWith("#") || path.startsWith("mailto:")) {
+    if (/^(?:https?:\/\/|#|mailto:)/i.test(path)) {
       return path;
     }
     if (path.startsWith("./")) {
@@ -18,48 +18,39 @@
     return path;
   }
 
-  function renderSidebar() {
-    const mount = document.getElementById("sidebar-mount");
-    if (!mount) return;
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
-    const navHtml = data.nav
+  function externalAttrs(href) {
+    return /^https?:\/\//i.test(href)
+      ? ' target="_blank" rel="noopener noreferrer"'
+      : ' target="_blank" rel="noopener"';
+  }
+
+  function buildNavHtml(linkClass) {
+    return data.nav
       .map((item) => {
         const isActive = item.id === activePage ? " active" : "";
         const ariaCurrent = item.id === activePage ? ' aria-current="page"' : "";
-        return `<a class="nav-link${isActive}" href="${withBase(item.href)}"${ariaCurrent}>${item.label}</a>`;
+        return `<a class="${linkClass}${isActive}" href="${escapeHtml(withBase(item.href))}"${ariaCurrent}>${escapeHtml(item.label)}</a>`;
       })
       .join("");
+  }
 
-    const socialsHtml = data.socials
+  function buildSocialsHtml() {
+    return data.socials
       .map((s) => {
         const href = withBase(s.href);
-        const isExternal = href.startsWith("http");
-        const attrs = isExternal
-          ? ' target="_blank" rel="noopener noreferrer"'
-          : ' target="_blank" rel="noopener"';
-        return `<a class="icon-btn" href="${href}" title="${s.label}" aria-label="${s.label}"${attrs}>${s.icon}</a>`;
+        const label = escapeHtml(s.label);
+        return `<a class="icon-btn" href="${escapeHtml(href)}" title="${label}" aria-label="${label}"${externalAttrs(href)}>${s.icon}</a>`;
       })
       .join("");
-
-    mount.innerHTML = `
-      <div class="identity">
-        <a href="${withBase("./index.html")}" aria-label="Home">
-          <img class="avatar" src="${withBase(data.profile.avatar)}" alt="${data.profile.name}">
-        </a>
-      </div>
-
-      <nav class="side-nav" aria-label="Primary navigation">
-        ${navHtml}
-      </nav>
-
-      <div class="social-row" aria-label="External profiles and CV">
-        ${socialsHtml}
-      </div>
-
-      <div class="sidebar-footer">
-        ${data.profile.copyright} · ${data.profile.location}
-      </div>
-    `;
   }
 
   let toastTimer;
@@ -81,11 +72,63 @@
     }, 1800);
   }
 
-  function escapeHtml(str) {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+  function legacyCopyText(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-9999px";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (_) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(successMsg),
+        () => {
+          showToast(legacyCopyText(text) ? successMsg : "Copy failed — select text manually");
+        }
+      );
+      return;
+    }
+    showToast(legacyCopyText(text) ? successMsg : "Copy failed — select text manually");
+  }
+
+  function renderSidebar() {
+    const mount = document.getElementById("sidebar-mount");
+    if (!mount) return;
+
+    const nameEsc = escapeHtml(data.profile.name);
+
+    mount.innerHTML = `
+      <div class="identity">
+        <a href="${escapeHtml(withBase("./index.html"))}" aria-label="Home">
+          <img class="avatar" src="${escapeHtml(withBase(data.profile.avatar))}" alt="${nameEsc}" width="210" height="210">
+        </a>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary navigation">
+        ${buildNavHtml("nav-link")}
+      </nav>
+
+      <div class="social-row" aria-label="External profiles and CV">
+        ${buildSocialsHtml()}
+      </div>
+
+      <div class="sidebar-footer">
+        ${escapeHtml(data.profile.copyright)} · ${escapeHtml(data.profile.location)}
+      </div>
+    `;
   }
 
   function renderPublicationsPage() {
@@ -94,6 +137,7 @@
     if (!listEl) return;
 
     let currentFilter = "all";
+    let currentItems = data.publications;
 
     const filters = [
       { id: "all", label: `All (${data.publications.length})` },
@@ -104,35 +148,35 @@
     ];
 
     function drawList() {
-      const items =
+      currentItems =
         currentFilter === "all"
           ? data.publications
           : data.publications.filter((p) => p.tags.includes(currentFilter));
 
-      listEl.innerHTML = items
+      listEl.innerHTML = currentItems
         .map((pub, idx) => {
           const noteHtml = pub.note
-            ? `<span class="pub-note">${pub.note}</span>`
+            ? `<span class="pub-note">${escapeHtml(pub.note)}</span>`
             : "";
 
           const linksHtml = pub.links
             .map((l) => {
-              const isExt = l.href.startsWith("http");
-              const attrs = isExt
+              const href = withBase(l.href);
+              const attrs = /^https?:\/\//i.test(href)
                 ? ' target="_blank" rel="noopener noreferrer"'
                 : "";
-              return `<a class="chip-link" href="${l.href}"${attrs}>[${l.label}]</a>`;
+              return `<a class="chip-link" href="${escapeHtml(href)}"${attrs}>[${escapeHtml(l.label)}]</a>`;
             })
             .join("");
 
           return `
             <article class="espresso-row">
-              <div class="pub-meta">${pub.year} · ${pub.venue}${noteHtml}</div>
-              <h2 class="pub-title">${pub.title}</h2>
+              <div class="pub-meta">${escapeHtml(pub.year)} · ${escapeHtml(pub.venue)}${noteHtml}</div>
+              <h2 class="pub-title">${escapeHtml(pub.title)}</h2>
               <div class="pub-authors">${pub.authorsHtml}</div>
               <div class="pub-actions">
                 ${linksHtml}
-                <button type="button" class="chip-link" data-bib-toggle="${idx}" aria-expanded="false">[citation]</button>
+                <button type="button" class="chip-link" data-bib-toggle="${idx}" aria-expanded="false" aria-controls="bib-box-${idx}">[citation]</button>
               </div>
               <div class="bibtex-box hidden" id="bib-box-${idx}">
                 <button type="button" class="copy-btn" data-bib-copy="${idx}">Copy</button>
@@ -142,33 +186,27 @@
           `;
         })
         .join("");
-
-      listEl.querySelectorAll("[data-bib-toggle]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = btn.getAttribute("data-bib-toggle");
-          const box = document.getElementById(`bib-box-${idx}`);
-          if (!box) return;
-          const isHidden = box.classList.toggle("hidden");
-          btn.setAttribute("aria-expanded", String(!isHidden));
-        });
-      });
-
-      listEl.querySelectorAll("[data-bib-copy]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const idx = Number(btn.getAttribute("data-bib-copy"));
-          const pub = items[idx];
-          if (!pub) return;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(pub.bibtex).then(
-              () => showToast("BibTeX copied to clipboard"),
-              () => showToast("Copy failed — select text manually")
-            );
-          } else {
-            showToast("Clipboard unavailable");
-          }
-        });
-      });
     }
+
+    listEl.addEventListener("click", (e) => {
+      const toggleBtn = e.target.closest("[data-bib-toggle]");
+      if (toggleBtn) {
+        const idx = toggleBtn.getAttribute("data-bib-toggle");
+        const box = document.getElementById(`bib-box-${idx}`);
+        if (!box) return;
+        const isHidden = box.classList.toggle("hidden");
+        toggleBtn.setAttribute("aria-expanded", String(!isHidden));
+        return;
+      }
+
+      const copyBtn = e.target.closest("[data-bib-copy]");
+      if (copyBtn) {
+        const idx = Number(copyBtn.getAttribute("data-bib-copy"));
+        const pub = currentItems[idx];
+        if (!pub) return;
+        copyText(pub.bibtex, "BibTeX copied to clipboard");
+      }
+    });
 
     if (filterEl) {
       filterEl.innerHTML = filters
@@ -176,20 +214,20 @@
           (f) =>
             `<button type="button" class="filter-pill${
               f.id === currentFilter ? " active" : ""
-            }" data-filter="${f.id}">${f.label}</button>`
+            }" data-filter="${escapeHtml(f.id)}" aria-pressed="${f.id === currentFilter ? "true" : "false"}">${escapeHtml(f.label)}</button>`
         )
         .join("");
 
-      filterEl.querySelectorAll("[data-filter]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          currentFilter = btn.getAttribute("data-filter") || "all";
-          filterEl
-            .querySelectorAll("[data-filter]")
-            .forEach((b) =>
-              b.classList.toggle("active", b.getAttribute("data-filter") === currentFilter)
-            );
-          drawList();
+      filterEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        currentFilter = btn.getAttribute("data-filter") || "all";
+        filterEl.querySelectorAll("[data-filter]").forEach((b) => {
+          const active = b.getAttribute("data-filter") === currentFilter;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
         });
+        drawList();
       });
     }
 
@@ -204,10 +242,10 @@
       .map(
         (item) => `
         <article class="espresso-row timeline-grid">
-          <div class="timeline-period${item.current ? " current" : ""}">${item.period}</div>
+          <div class="timeline-period${item.current ? " current" : ""}">${escapeHtml(item.period)}</div>
           <div>
-            <h2 class="timeline-title">${item.title}</h2>
-            <div class="timeline-sub">${item.sub}</div>
+            <h2 class="timeline-title">${escapeHtml(item.title)}</h2>
+            <div class="timeline-sub">${escapeHtml(item.sub)}</div>
             <p class="timeline-desc">${item.descHtml}</p>
           </div>
         </article>
@@ -223,21 +261,22 @@
     el.innerHTML = data.projects
       .map((proj) => {
         const href = withBase(proj.href);
-        const isExt = href.startsWith("http");
+        const isExt = /^https?:\/\//i.test(href);
         const attrs = isExt ? ' target="_blank" rel="noopener noreferrer"' : "";
         const arrow = isExt ? "↗" : "→";
+        const titleEsc = escapeHtml(proj.title);
         return `
-        <a class="project-card" href="${href}"${attrs}>
+        <a class="project-card" href="${escapeHtml(href)}"${attrs}>
           <div class="project-thumb-wrap">
-            <img class="project-thumb" src="${withBase(proj.img)}" alt="${proj.title}" loading="lazy">
+            <img class="project-thumb" src="${escapeHtml(withBase(proj.img))}" alt="${titleEsc}" loading="lazy">
           </div>
           <div class="project-body">
-            <span class="project-tag">${proj.tag}</span>
+            <span class="project-tag">${escapeHtml(proj.tag)}</span>
             <h2 class="project-title">
-              <span>${proj.title}</span>
+              <span>${titleEsc}</span>
               <span aria-hidden="true">${arrow}</span>
             </h2>
-            <p class="project-desc">${proj.desc}</p>
+            <p class="project-desc">${escapeHtml(proj.desc)}</p>
           </div>
         </a>
       `;
@@ -251,15 +290,7 @@
         const wrap = btn.closest(".code-wrap");
         const codeEl = wrap ? wrap.querySelector("pre code") || wrap.querySelector("pre") : null;
         if (!codeEl) return;
-        const text = codeEl.textContent || "";
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
-            () => showToast("Code copied to clipboard"),
-            () => showToast("Copy failed — select code manually")
-          );
-        } else {
-          showToast("Clipboard unavailable");
-        }
+        copyText(codeEl.textContent || "", "Code copied to clipboard");
       });
     });
   }
@@ -277,9 +308,9 @@
             : "";
           const arrow = post.external ? " ↗" : " →";
           return `
-            <a class="writing-link-row" href="${href}"${attrs}>
-              <span class="writing-link-title">${post.title}${arrow}</span>
-              <span class="writing-link-meta">${post.meta}</span>
+            <a class="writing-link-row" href="${escapeHtml(href)}"${attrs}>
+              <span class="writing-link-title">${escapeHtml(post.title)}${arrow}</span>
+              <span class="writing-link-meta">${escapeHtml(post.meta)}</span>
             </a>
           `;
         })
@@ -289,9 +320,9 @@
       guidesEl.innerHTML = data.writing.guides
         .map(
           (guide) => `
-          <a class="writing-link-row" href="${withBase(guide.href)}" target="_blank" rel="noopener noreferrer">
-            <span class="writing-link-title">${guide.title} ↗</span>
-            <span class="writing-link-meta">${guide.meta}</span>
+          <a class="writing-link-row" href="${escapeHtml(withBase(guide.href))}" target="_blank" rel="noopener noreferrer">
+            <span class="writing-link-title">${escapeHtml(guide.title)} ↗</span>
+            <span class="writing-link-meta">${escapeHtml(guide.meta)}</span>
           </a>
         `
         )
@@ -299,14 +330,15 @@
     }
     if (linksEl) {
       linksEl.innerHTML = data.writing.links
-        .map(
-          (link) => `
-          <a class="writing-link-row" href="${link.href}" target="_blank" rel="noopener noreferrer">
-            <span class="writing-link-title">${link.title} ↗</span>
-            <span class="writing-link-meta">${link.meta}</span>
+        .map((link) => {
+          const href = withBase(link.href);
+          return `
+          <a class="writing-link-row" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">
+            <span class="writing-link-title">${escapeHtml(link.title)} ↗</span>
+            <span class="writing-link-meta">${escapeHtml(link.meta)}</span>
           </a>
-        `
-        )
+        `;
+        })
         .join("");
     }
   }
@@ -314,29 +346,14 @@
   function renderMobileChrome() {
     if (document.getElementById("mobile-header")) return;
 
-    const navHtml = data.nav
-      .map((item) => {
-        const isActive = item.id === activePage ? " active" : "";
-        const ariaCurrent = item.id === activePage ? ' aria-current="page"' : "";
-        return `<a class="mobile-nav-link${isActive}" href="${withBase(item.href)}"${ariaCurrent}>${item.label}</a>`;
-      })
-      .join("");
-
-    const socialsHtml = data.socials
-      .map((s) => {
-        const href = withBase(s.href);
-        const isExternal = href.startsWith("http");
-        const attrs = isExternal
-          ? ' target="_blank" rel="noopener noreferrer"'
-          : ' target="_blank" rel="noopener"';
-        return `<a class="icon-btn" href="${href}" title="${s.label}" aria-label="${s.label}"${attrs}>${s.icon}</a>`;
-      })
-      .join("");
+    const navHtml = buildNavHtml("mobile-nav-link");
+    const socialsHtml = buildSocialsHtml();
+    const nameEsc = escapeHtml(data.profile.name);
 
     const brandHtml =
       activePage === "about"
-        ? `<a class="mobile-brand" href="${withBase("./index.html")}" aria-label="Home"><span class="mobile-brand-mono">NR</span></a>`
-        : `<a class="mobile-brand" href="${withBase("./index.html")}"><img class="mobile-brand-avatar" src="${withBase(data.profile.avatar)}" alt="${data.profile.name}"><span>${data.profile.name}</span></a>`;
+        ? `<a class="mobile-brand" href="${escapeHtml(withBase("./index.html"))}" aria-label="Home"><span class="mobile-brand-mono">NR</span></a>`
+        : `<a class="mobile-brand" href="${escapeHtml(withBase("./index.html"))}"><img class="mobile-brand-avatar" src="${escapeHtml(withBase(data.profile.avatar))}" alt="${nameEsc}" width="30" height="30"><span>${nameEsc}</span></a>`;
 
     const menuSvg =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
@@ -369,7 +386,7 @@
     footer.className = "mobile-footer";
     footer.innerHTML = `
       ${activePage !== "about" ? `<div class="mobile-social-row mobile-footer-socials" aria-label="External profiles and CV">${socialsHtml}</div>` : ""}
-      <div class="mobile-footer-copy">${data.profile.copyright} · ${data.profile.location}</div>
+      <div class="mobile-footer-copy">${escapeHtml(data.profile.copyright)} · ${escapeHtml(data.profile.location)}</div>
     `;
     const shell = document.querySelector(".site-shell");
     if (shell && shell.parentNode) {
@@ -394,6 +411,12 @@
       setOpen(drawer.hidden);
     });
 
+    drawer.addEventListener("click", (e) => {
+      if (e.target.closest("a")) {
+        setOpen(false);
+      }
+    });
+
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !drawer.hidden) {
         setOpen(false);
@@ -406,6 +429,20 @@
         setOpen(false);
       }
     });
+
+    if (window.matchMedia) {
+      const desktopMql = window.matchMedia("(min-width: 860px)");
+      const handleBreakpoint = (e) => {
+        if (e.matches && !drawer.hidden) {
+          setOpen(false);
+        }
+      };
+      if (desktopMql.addEventListener) {
+        desktopMql.addEventListener("change", handleBreakpoint);
+      } else if (desktopMql.addListener) {
+        desktopMql.addListener(handleBreakpoint);
+      }
+    }
   }
 
   function alignDividers() {
@@ -431,6 +468,15 @@
     }
   }
 
+  let alignRaf = 0;
+  function scheduleAlignDividers() {
+    if (alignRaf) cancelAnimationFrame(alignRaf);
+    alignRaf = requestAnimationFrame(() => {
+      alignRaf = 0;
+      alignDividers();
+    });
+  }
+
   renderSidebar();
   renderMobileChrome();
   renderPublicationsPage();
@@ -440,5 +486,5 @@
   initCodeCopyButtons();
   alignDividers();
   window.addEventListener("load", alignDividers);
-  window.addEventListener("resize", alignDividers);
+  window.addEventListener("resize", scheduleAlignDividers);
 })();
